@@ -1,0 +1,306 @@
+{
+ "ckpt": "factorized_unet_addY_s0",
+ "t_max": 600,
+ "by_size": {
+  "3": 0.1425,
+  "4": 0.013333333333333334,
+  "5": 0.0,
+  "6": 0.0
+ },
+ "results": {
+  "GIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.5,
+   "pass_Y": 1.0,
+   "pass_F": 0.25
+  },
+  "GIY": {
+   "success": 0.05,
+   "seated": 0.05,
+   "pass_contact": 0.3,
+   "pass_Y": 0.65,
+   "pass_F": 1.0
+  },
+  "GYF": {
+   "success": 0.45,
+   "seated": 0.65,
+   "pass_contact": 0.75,
+   "pass_Y": 0.85,
+   "pass_F": 0.6
+  },
+  "IYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 1.0,
+   "pass_Y": 0.45,
+   "pass_F": 0.35
+  },
+  "LGF": {
+   "success": 0.55,
+   "seated": 0.85,
+   "pass_contact": 0.65,
+   "pass_Y": 1.0,
+   "pass_F": 0.8
+  },
+  "LGI": {
+   "success": 0.0,
+   "seated": 0.15,
+   "pass_contact": 0.05,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "LGY": {
+   "success": 0.15,
+   "seated": 0.35,
+   "pass_contact": 0.35,
+   "pass_Y": 0.6,
+   "pass_F": 1.0
+  },
+  "LIF": {
+   "success": 0.0,
+   "seated": 0.05,
+   "pass_contact": 0.0,
+   "pass_Y": 1.0,
+   "pass_F": 0.9
+  },
+  "LIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.25,
+   "pass_Y": 0.35,
+   "pass_F": 1.0
+  },
+  "LYF": {
+   "success": 0.3,
+   "seated": 0.5,
+   "pass_contact": 0.5,
+   "pass_Y": 0.6,
+   "pass_F": 0.75
+  },
+  "OGF": {
+   "success": 0.05,
+   "seated": 0.2,
+   "pass_contact": 0.1,
+   "pass_Y": 1.0,
+   "pass_F": 0.6
+  },
+  "OGI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.05,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OGY": {
+   "success": 0.05,
+   "seated": 0.05,
+   "pass_contact": 0.05,
+   "pass_Y": 0.4,
+   "pass_F": 1.0
+  },
+  "OIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.6,
+   "pass_Y": 1.0,
+   "pass_F": 0.4
+  },
+  "OIY": {
+   "success": 0.0,
+   "seated": 0.05,
+   "pass_contact": 0.6,
+   "pass_Y": 0.45,
+   "pass_F": 1.0
+  },
+  "OLF": {
+   "success": 0.5,
+   "seated": 0.7,
+   "pass_contact": 0.7,
+   "pass_Y": 1.0,
+   "pass_F": 0.7
+  },
+  "OLG": {
+   "success": 0.05,
+   "seated": 0.1,
+   "pass_contact": 0.1,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OLI": {
+   "success": 0.05,
+   "seated": 0.05,
+   "pass_contact": 0.2,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OLY": {
+   "success": 0.3,
+   "seated": 0.4,
+   "pass_contact": 0.5,
+   "pass_Y": 0.75,
+   "pass_F": 1.0
+  },
+  "OYF": {
+   "success": 0.35,
+   "seated": 0.75,
+   "pass_contact": 0.75,
+   "pass_Y": 0.95,
+   "pass_F": 0.4
+  },
+  "GIYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.5,
+   "pass_Y": 0.5,
+   "pass_F": 0.25
+  },
+  "LGIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.1,
+   "pass_Y": 1.0,
+   "pass_F": 0.9
+  },
+  "LGIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 0.45,
+   "pass_F": 1.0
+  },
+  "LGYF": {
+   "success": 0.1,
+   "seated": 0.4,
+   "pass_contact": 0.4,
+   "pass_Y": 0.65,
+   "pass_F": 0.65
+  },
+  "LIYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.15,
+   "pass_Y": 0.2,
+   "pass_F": 0.95
+  },
+  "OGIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.05,
+   "pass_Y": 1.0,
+   "pass_F": 0.6
+  },
+  "OGIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 0.25,
+   "pass_F": 1.0
+  },
+  "OGYF": {
+   "success": 0.0,
+   "seated": 0.15,
+   "pass_contact": 0.25,
+   "pass_Y": 0.55,
+   "pass_F": 0.7
+  },
+  "OIYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.45,
+   "pass_Y": 0.5,
+   "pass_F": 0.5
+  },
+  "OLGF": {
+   "success": 0.0,
+   "seated": 0.15,
+   "pass_contact": 0.05,
+   "pass_Y": 1.0,
+   "pass_F": 0.85
+  },
+  "OLGI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OLGY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.05,
+   "pass_Y": 0.3,
+   "pass_F": 1.0
+  },
+  "OLIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.1,
+   "pass_Y": 1.0,
+   "pass_F": 0.85
+  },
+  "OLIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.1,
+   "pass_Y": 0.4,
+   "pass_F": 1.0
+  },
+  "OLYF": {
+   "success": 0.1,
+   "seated": 0.25,
+   "pass_contact": 0.5,
+   "pass_Y": 0.55,
+   "pass_F": 0.6
+  },
+  "LGIYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.3,
+   "pass_Y": 0.45,
+   "pass_F": 0.8
+  },
+  "OGIYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.15,
+   "pass_Y": 0.35,
+   "pass_F": 0.7
+  },
+  "OLGIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.05,
+   "pass_Y": 1.0,
+   "pass_F": 0.95
+  },
+  "OLGIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.1,
+   "pass_Y": 0.15,
+   "pass_F": 1.0
+  },
+  "OLGYF": {
+   "success": 0.0,
+   "seated": 0.1,
+   "pass_contact": 0.05,
+   "pass_Y": 0.45,
+   "pass_F": 0.8
+  },
+  "OLIYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 0.35,
+   "pass_F": 0.8
+  },
+  "OLGIYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.05,
+   "pass_Y": 0.3,
+   "pass_F": 0.75
+  }
+ }
+}

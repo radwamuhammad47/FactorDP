@@ -1,0 +1,61 @@
+# Whitelist: only source, paper, small results and the project page are tracked.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/compgen/
+!/method_figures/
+!/paper/
+!/docs/
+!/results/
+!/data/
+
+# results: evaluation JSON and figures only (no checkpoints, no VLA runs)
+/results/*
+!/results/rs/
+/results/rs/*
+!/results/rs/*.json
+!/results/rs/test/
+!/results/rs/composed/
+!/results/rs/figs/
+/results/rs/*badnorm*
+/results/rs/*buggy*
+/results/rs/test/*badnorm*
+/results/rs/test/*buggy*
+
+# data: the frozen test set only
+/data/*
+!/data/rs/
+/data/rs/*
+!/data/rs/testset.json
+
+# paper build products and the template archive
+/paper/RSS_Template/
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.fdb_latexmk
+/paper/*.fls
+/paper/*.log
+/paper/*.out
+/paper/*.pdf
+/paper/*.synctex.gz
+
+# analysis logs
+/method_figures/data/*.log
+/method_figures/tikz/*.aux
+/method_figures/tikz/*.log
+
+__pycache__/
+*.pyc
+*.pt
+*.npz
+!/method_figures/data/toy_locality_draw.npz
+.DS_Store
+
+# paper PDF: kept local until the review ends
+/docs/static/pdf/
+
+# paper sources: kept local until the paper is submitted
+/paper/

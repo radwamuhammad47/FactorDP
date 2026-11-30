@@ -1,0 +1,23 @@
+{
+ "model": "factorized_unet",
+ "split": "k0",
+ "seed": 103,
+ "n_params": 12118470,
+ "train_time_s": 19584.302509069443,
+ "results": {
+  "-": {
+   "success": 1.0,
+   "seated": 1.0,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "O": {
+   "success": 0.8333333333333334,
+   "seated": 0.9583333333333334,
+   "pass_contact": 0.9583333333333334,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  }
+ }
+}

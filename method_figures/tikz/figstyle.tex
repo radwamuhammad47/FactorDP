@@ -1,0 +1,42 @@
+% Shared style for the FactorDP method figures. Colours: fixed categorical order (validated for colour-vision
+% deficiency); every coloured element also carries its constraint letter, so colour is never the only cue.
+\usepackage{times}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,shapes.misc,patterns,3d}
+
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{muted}{HTML}{52514E}
+\definecolor{rule}{HTML}{C9C8C3}
+\definecolor{panel}{HTML}{F4F3F0}
+\definecolor{base}{HTML}{5F6B7A}     % base expert (task progress)
+\definecolor{cO}{HTML}{2A78D6}       % O  obstacle post
+\definecolor{cL}{HTML}{EB6834}       % L  cable duct
+\definecolor{cG}{HTML}{1BAF7A}       % G  gap
+\definecolor{cI}{HTML}{EDA100}       % I  tilted peg
+\definecolor{cY}{HTML}{E87BA4}       % Y  keyed seat
+\definecolor{cF}{HTML}{008300}       % F  force limit
+\definecolor{good}{HTML}{0CA30C}
+\definecolor{bad}{HTML}{D03B3B}
+
+\newcommand{\eps}{\bm{\epsilon}}
+\newcommand{\act}{\mathbf{a}}
+\newcommand{\ours}{FactorDP}
+
+\tikzset{
+  >={Stealth[length=1.6mm,width=1.2mm]},
+  every node/.style={font=\footnotesize, text=ink},
+  arr/.style={->, draw=muted, line width=0.6pt},
+  thick arr/.style={->, draw=ink, line width=0.9pt},
+  dashed arr/.style={->, draw=muted, line width=0.6pt, dash pattern=on 2pt off 1.5pt},
+  box/.style={draw=#1, fill=#1!10, rounded corners=1.5pt, line width=0.6pt, align=center, inner sep=2.5pt},
+  box/.default=muted,
+  net/.style={draw=#1, fill=#1!16, rounded corners=2pt, line width=0.8pt, align=center, inner sep=3pt},
+  feat/.style={draw=#1, fill=white, rounded corners=1pt, line width=0.6pt, align=center, inner sep=2pt,
+               font=\scriptsize},
+  lbl/.style={font=\scriptsize, text=muted, align=center},
+  tag/.style={circle, fill=#1, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=3.6mm},
+  sumnode/.style={circle, draw=ink, line width=0.8pt, fill=white, inner sep=0pt, minimum size=5mm,
+                  font=\normalsize},
+  panelbg/.style={fill=panel, draw=none, rounded corners=3pt},
+}

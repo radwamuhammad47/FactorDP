@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rules Add Up: Factorized Diffusion Policies</title>
+  <meta name="description" content="FactorDP: a diffusion policy whose noise prediction is a sum of a base expert and one expert per active constraint, trained on single constraints and composed zero-shot to unseen combinations of contact-rich constraints.">
+  <meta property="og:title" content="Rules Add Up: Factorized Diffusion Policies for Unseen Combinations of Contact-Rich Constraints">
+  <meta property="og:description" content="Train one expert per constraint on single-constraint demonstrations; sum them to handle combinations never demonstrated.">
+  <meta property="og:image" content="static/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+  <script>
+    // set the theme before first paint (stored choice, else the system preference)
+    (function () {
+      try {
+        var t = localStorage.getItem("factordp-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="static/js/main.js"></script>
+</head>
+<body id="top">
+
+<!-- ================================================================== top bar -->
+<header class="topbar" data-scrolled="false">
+  <a class="topbar__mark" href="#top"><span class="accent">Factor</span>DP</a>
+  <div class="topbar__links">
+    <a class="btn btn--sm btn--text btn--hide-top" href="https://github.com/radwamuhammad47/FactorDP">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+    <button class="btn btn--sm btn--icon theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark theme" title="Light / dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ================================================================== hero -->
+<section class="hero" aria-label="FactorDP on four unseen constraint combinations">
+  <video class="hero__video" src="static/videos/hero.mp4" poster="static/videos/hero.jpg" autoplay muted loop playsinline></video>
+  <div class="hero__scrim"></div>
+  <div class="hero__caption">FactorDP, trained on single constraints only, on four combinations it never saw · 2× speed</div>
+  <a class="hero__scroll" href="#abstract">Scroll<span class="chev"></span></a>
+</section>
+
+<!-- ================================================================== article -->
+<main class="article">
+  <div class="article__layout">
+
+    <aside class="outline" aria-label="Contents">
+      <p class="outline__title">Contents</p>
+      <nav>
+        <a href="#abstract" data-level="1">Abstract</a>
+        <a href="#benchmark" data-level="1">WorkcellAssembly</a>
+        <a href="#method" data-level="1">FactorDP</a>
+        <a href="#results" data-level="1">Unseen combinations</a>
+        <a href="#experts" data-level="2">What each expert does</a>
+        <a href="#ablations" data-level="2">Locality, not capacity</a>
+        <a href="#modular" data-level="1">Adding a constraint</a>
+        <a href="#failures" data-level="1">Where it fails</a>
+        <a href="#stage2" data-level="1">Stage 2 plan</a>
+        <a href="#bibtex" data-level="1">BibTeX</a>
+      </nav>
+    </aside>
+
+    <article class="article__shell">
+
+      <!-- ------------------------------------------------------------ title -->
+      <header class="title-block">
+        <div class="eyebrow"><span class="dot"></span>Under review · RSS 2027</div>
+        <h1><span class="accent">Rules Add Up:</span> Factorized Diffusion Policies for Unseen Combinations of Contact-Rich Constraints</h1>
+        <!-- AUTHORS: replace this block with the author list and affiliations, e.g.
+             <div class="authors"><a href="...">First Author</a><sup>1</sup>, ...</div>
+             <div class="affiliations"><span><sup>1</sup>University</span></div> -->
+        <div class="authors">Authors to be announced</div>
+        <div class="affiliations"><span>Affiliations to be announced</span></div>
+        <div class="title-links">
+          <a class="btn btn--primary" href="https://github.com/radwamuhammad47/FactorDP">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+          <a class="btn" href="#results">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Videos</a>
+          <a class="btn" href="#bibtex">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8h10M7 12h10M7 16h6"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>BibTeX</a>
+        </div>
+      </header>
+
+      <!-- ------------------------------------------------------------ abstract -->
+      <h2 id="abstract">Abstract</h2>
+      <p class="lead">Industrial manipulation comes with rules: avoid this fixture, pass through that gap, keep the
+        contact force low, seat the part in a keyed fixture. Rules appear in combinations whose number grows
+        exponentially, so demonstrating every combination is impractical.</p>
+      <p>We ask whether a policy trained on demonstrations of each rule in isolation can learn reusable,
+        constraint-specific corrections that compose to unseen combinations, and what determines when they do.
+        We propose <strong>FactorDP</strong>, a diffusion policy whose noise prediction is the sum of a base expert
+        and one expert per active constraint, each expert reading only its constraint's state in the constraint's
+        own frame. We also introduce <strong>WorkcellAssembly</strong>, a simulated benchmark in which a Franka Panda
+        seats a nut on a peg with 1.75&nbsp;mm clearance under any subset of six geometric and contact
+        constraints.</p>
+      <p>Trained on single constraints only, FactorDP succeeds on 33% of unseen pairs and 11% of unseen
+        triples, against 8% and 2% for Diffusion Policy. It also retains 51% of its single-constraint success on
+        pairs, against 23% for Diffusion Policy. A new constraint can be added by training only its expert: the new
+        skill composes with the old ones, which are left exactly unchanged, whereas fine-tuning Diffusion Policy
+        erases every old skill. Composition still fails for the post combined with the gap, and beyond three
+        constraints for every policy we tested.</p>
+
+      <div class="stats">
+        <div class="stat"><div class="stat__value">4×</div><div class="stat__label">success on unseen pairs vs. Diffusion Policy (33% vs. 8%)</div></div>
+        <div class="stat"><div class="stat__value">5×</div><div class="stat__label">success on unseen triples (11% vs. 2%), from single-constraint data only</div></div>
+        <div class="stat"><div class="stat__value">0<small> forgetting</small></div><div class="stat__label">old skills are unchanged when a constraint is added; fine-tuned DP drops to 0%</div></div>
+      </div>
+
+      <!-- ------------------------------------------------------------ benchmark -->
+      <h2 id="benchmark">WorkcellAssembly</h2>
+      <p>A Franka Panda picks a square nut from a random pose by its handle and seats it on a 10&nbsp;cm peg with
+        1.75&nbsp;mm radial clearance, under any subset of six constraints. An episode succeeds only if the nut
+        is seated and released, and every active constraint holds the whole time.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="l">Constraint</th><th class="l">Scene and success condition</th></tr></thead>
+          <tbody>
+            <tr><td><span class="chip"><i class="c-O"></i>O · post</span></td><td class="l">21&nbsp;cm post on the direct path; no contact (&gt;0.5&nbsp;N)</td></tr>
+            <tr><td><span class="chip"><i class="c-L"></i>L · cable duct</span></td><td class="l">10–14&nbsp;cm duct across the cell; lift over it without contact</td></tr>
+            <tr><td><span class="chip"><i class="c-G"></i>G · gap</span></td><td class="l">two racks taller than the gantry limit, 20–22&nbsp;cm apart; pass between</td></tr>
+            <tr><td><span class="chip"><i class="c-I"></i>I · tilted peg</span></td><td class="l">peg tilted 15–25°; seat the nut along its axis</td></tr>
+            <tr><td><span class="chip"><i class="c-Y"></i>Y · keyed seat</span></td><td class="l">handle must rest within 20° of a key cradle at the peg base</td></tr>
+            <tr><td><span class="chip"><i class="c-F"></i>F · force limit</span></td><td class="l">nut contact force with peg and table below 15&nbsp;N</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="media-frame">
+        <div class="img-grid">
+          <figure><img src="static/images/teaser_none.png" alt="The cell with no constraint" loading="lazy"><span>no constraint</span></figure>
+          <figure><img src="static/images/teaser_OIY.png" alt="Post, tilted peg and keyed seat" loading="lazy"><span>post + tilted peg + keyed seat</span></figure>
+          <figure><img src="static/images/teaser_LGF.png" alt="Duct, gap and force limit" loading="lazy"><span>duct + gap + force limit</span></figure>
+          <figure><img src="static/images/teaser_OLYF.png" alt="Post, duct, keyed seat and force limit" loading="lazy"><span>post + duct + keyed seat + force</span></figure>
+        </div>
+        <figcaption><b>The cell under different constraint subsets.</b> With six constraints there are
+          2<sup>6</sup> = 64 subsets. Policies are trained on the no-constraint task and the six single constraints
+          (𝓕<sub>k0</sub>), optionally plus nine pairs (𝓕<sub>k9</sub>). They are tested on the unseen pairs and on
+          a frozen test set of 42 unseen subsets of 3–6 constraints, 20 expert-verified scenes each.</figcaption>
+      </figure>
+
+      <div class="demo" data-gallery>
+        <div class="demo__label"><span class="demo__task" data-gallery-title>No constraint</span><span class="demo__meta">training data · scripted expert · 2×</span></div>
+        <div class="video-player">
+          <video src="static/videos/demo_none.mp4" poster="static/videos/demo_none.jpg" muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="demo__gallery demo__gallery--7">
+          <button class="demo__thumb" data-active="true" data-src="static/videos/demo_none.mp4" data-poster="static/videos/demo_none.jpg" data-title="No constraint"><img src="static/videos/demo_none.jpg" alt="" loading="lazy"><span>none</span></button>
+          <button class="demo__thumb" data-src="static/videos/demo_O.mp4" data-poster="static/videos/demo_O.jpg" data-title="Obstacle post (O)"><img src="static/videos/demo_O.jpg" alt="" loading="lazy"><span>O post</span></button>
+          <button class="demo__thumb" data-src="static/videos/demo_L.mp4" data-poster="static/videos/demo_L.jpg" data-title="Cable duct (L)"><img src="static/videos/demo_L.jpg" alt="" loading="lazy"><span>L duct</span></button>
+          <button class="demo__thumb" data-src="static/videos/demo_G.mp4" data-poster="static/videos/demo_G.jpg" data-title="Gap (G)"><img src="static/videos/demo_G.jpg" alt="" loading="lazy"><span>G gap</span></button>
+          <button class="demo__thumb" data-src="static/videos/demo_I.mp4" data-poster="static/videos/demo_I.jpg" data-title="Tilted peg (I)"><img src="static/videos/demo_I.jpg" alt="" loading="lazy"><span>I tilt</span></button>
+          <button class="demo__thumb" data-src="static/videos/demo_Y.mp4" data-poster="static/videos/demo_Y.jpg" data-title="Keyed seat (Y)"><img src="static/videos/demo_Y.jpg" alt="" loading="lazy"><span>Y key</span></button>
+          <button class="demo__thumb" data-src="static/videos/demo_F.mp4" data-poster="static/videos/demo_F.jpg" data-title="Force limit (F)"><img src="static/videos/demo_F.jpg" alt="" loading="lazy"><span>F force</span></button>
+        </div>
+        <p class="demo__note">Every combination a policy sees in training looks like one of these: one rule at a time.
+          The demonstrations come from an RRT transit and a closed-loop insertion, 400 per subset.</p>
+      </div>
+
+      <!-- ------------------------------------------------------------ method -->
+      <h2 id="method">FactorDP</h2>
+      <p>A combination of constraints does not change <em>what</em> the task is, only <em>how</em> it must be
+        done, and each constraint concerns a specific part of the scene. FactorDP builds this in. The noise
+        prediction of a diffusion policy is a sum of a base expert, which sees task features only, and one expert
+        per active constraint <i>S</i>, each conditioned on its own constraint's state:</p>
+      <div class="math" data-tex="\epsilon_\theta(\mathbf{a}^k,k,o,S)=\epsilon_0\big(\mathbf{a}^k,k,\phi_0(o)\big)+\sum_{i\in S}\epsilon_i\big(\mathbf{a}^k,k,\phi_i(o)\big)"></div>
+      <div class="aside-anchor">
+        <aside class="aside-note">
+          <strong>Why a sum</strong>
+          <p>Adding noise predictions multiplies densities, so sampling targets a product of experts. This is exact when
+            constraints act on the action conditionally independently given the task.</p>
+        </aside>
+        <p>Summing scores samples, approximately, the product</p>
+        <div class="math" data-tex="p(\mathbf{a}\mid o,S)\ \propto\ p(\mathbf{a}\mid o,\varnothing)\prod_{i\in S}\frac{p(\mathbf{a}\mid o,\{i\})}{p(\mathbf{a}\mid o,\varnothing)}"></div>
+        <p>Trained on single-constraint data, each sample activates at most one expert, so expert <i>i</i>
+          learns its constraint's <em>correction</em> to the unconstrained motion. The second ingredient is
+          <strong>locality</strong>. Each expert reads the tool, nut and peg in its constraint's own frame
+          (post axis, duct normal, gap centre, peg frame). Its input therefore stays in distribution when other
+          constraints are added.</p>
+      </div>
+
+      <figure class="media-frame media-frame--wide">
+        <div class="figure-card"><img src="static/images/fig1_architecture.png" alt="FactorDP architecture" loading="lazy"></div>
+        <figcaption><b>Architecture.</b> Task features φ<sub>0</sub>(o) and each constraint's local state
+          φ<sub>i</sub>(o) condition separate 1-D temporal UNets (base 4.5M, each expert 1.3M; 12.1M in total).
+          The experts of active constraints are summed. Ten DDIM steps give a 16-step chunk of tool poses and
+          gripper commands, of which 8 are executed before replanning.</figcaption>
+      </figure>
+
+      <figure class="media-frame media-frame--wide">
+        <div class="figure-card"><img src="static/images/fig3_local_frames_abc.png" alt="Constraint-local input frames" loading="lazy"></div>
+        <figcaption><b>Constraint-local inputs.</b> (a) The path experts read the scene relative to their own
+          fixture: post (O), duct (L) or gap (G). (b) Heights against the duct top. (c) The tilted-peg, keyed-seat
+          and force experts read their state in the peg frame.</figcaption>
+      </figure>
+
+      <figure class="media-frame media-frame--wide">
+        <div class="figure-card"><img src="static/images/fig4_regimes.png" alt="Training, composition and adding a constraint" loading="lazy"></div>
+        <figcaption><b>Three regimes.</b> (a) Training on single constraints: each sample trains the base and at
+          most one expert. (b) Zero-shot composition: the active experts are summed. (c) Adding a constraint
+          trains only its new expert, so behaviour on every subset without it is unchanged by construction.</figcaption>
+      </figure>
+
+      <figure class="media-frame">
+        <div class="figure-card"><img src="static/images/fig2_expert_unet.png" alt="Inside one expert" loading="lazy"></div>
+        <figcaption><b>Inside one expert.</b> Each network is Diffusion Policy's conditional temporal UNet. The
+          observation enters only through FiLM, so an expert has no path to any other constraint's state.</figcaption>
+      </figure>
+
+      <!-- ------------------------------------------------------------ results -->
+      <h2 id="results">Unseen combinations</h2>
+      <p>Both policies below were trained on the no-constraint task and the six single constraints only, so
+        every combination shown is new to them. Each clip pair runs on the same scene with the same sampling
+        seed.</p>
+
+      <div class="demo" data-gallery>
+        <div class="demo__label"><span class="demo__task" data-gallery-title>Post + duct</span><span class="demo__meta">FactorDP (left) vs. Diffusion Policy (right) · 2×</span></div>
+        <div class="video-player">
+          <video src="static/videos/cmp_OL.mp4" poster="static/videos/cmp_OL.jpg" muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="demo__gallery demo__gallery--7">
+          <button class="demo__thumb" data-active="true" data-src="static/videos/cmp_OL.mp4" data-poster="static/videos/cmp_OL.jpg" data-title="Post + duct"><img src="static/videos/cmp_OL.jpg" alt="" loading="lazy"><span>O+L</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp_LG.mp4" data-poster="static/videos/cmp_LG.jpg" data-title="Duct + gap"><img src="static/videos/cmp_LG.jpg" alt="" loading="lazy"><span>L+G</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp_LY.mp4" data-poster="static/videos/cmp_LY.jpg" data-title="Duct + keyed seat"><img src="static/videos/cmp_LY.jpg" alt="" loading="lazy"><span>L+Y</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp_GF.mp4" data-poster="static/videos/cmp_GF.jpg" data-title="Gap + force limit"><img src="static/videos/cmp_GF.jpg" alt="" loading="lazy"><span>G+F</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp_OLF.mp4" data-poster="static/videos/cmp_OLF.jpg" data-title="Post + duct + force limit"><img src="static/videos/cmp_OLF.jpg" alt="" loading="lazy"><span>O+L+F</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp_LGF.mp4" data-poster="static/videos/cmp_LGF.jpg" data-title="Duct + gap + force limit"><img src="static/videos/cmp_LGF.jpg" alt="" loading="lazy"><span>L+G+F</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp_OLY.mp4" data-poster="static/videos/cmp_OLY.jpg" data-title="Post + duct + keyed seat"><img src="static/videos/cmp_OLY.jpg" alt="" loading="lazy"><span>O+L+Y</span></button>
+        </div>
+        <p class="demo__note">How the clips were chosen: for each combination, the first evaluation scene in which
+          FactorDP succeeds (development scenes for pairs, frozen test scenes for triples). Diffusion Policy then runs
+          on that same scene. The clips illustrate behaviour; the success rates over all scenes are in the
+          table below.</p>
+      </div>
+
+      <div class="table-wrap media-frame--wide">
+        <table>
+          <thead><tr><th>Policy</th><th>Singles</th><th>Unseen pairs</th><th>Test, 3</th><th>Test, 3 w/o I</th><th>Test, 4</th><th>Retention (pairs / 3)</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="7">Trained on singles only (𝓕<sub>k0</sub>)</td></tr>
+            <tr><td>Diffusion Policy</td><td>.34<span class="pm">±.03</span></td><td>.08<span class="pm">±.01</span></td><td>.02<span class="pm">±.00</span></td><td>.04<span class="pm">±.01</span></td><td>.00<span class="pm">±.00</span></td><td>.23 / .06</td></tr>
+            <tr><td>DP + local features</td><td>.39<span class="pm">±.02</span></td><td>.05<span class="pm">±.00</span></td><td>.01<span class="pm">±.01</span></td><td>.02<span class="pm">±.01</span></td><td>.00<span class="pm">±.00</span></td><td>.12 / .02</td></tr>
+            <tr><td>SmolVLA (sanity check)</td><td>.03</td><td>.00</td><td>.00</td><td>.00</td><td>.00</td><td>–</td></tr>
+            <tr class="ours"><td>FactorDP</td><td>.66<span class="pm">±.03</span></td><td>.33<span class="pm">±.01</span></td><td>.11<span class="pm">±.01</span></td><td>.22<span class="pm">±.01</span></td><td>.01<span class="pm">±.00</span></td><td>.51 / .17</td></tr>
+            <tr class="group"><td colspan="7">Plus nine training pairs (𝓕<sub>k9</sub>)</td></tr>
+            <tr><td>Diffusion Policy</td><td>.36<span class="pm">±.03</span></td><td>.12<span class="pm">±.05</span></td><td>.06<span class="pm">±.01</span></td><td>.08<span class="pm">±.01</span></td><td>.02<span class="pm">±.00</span></td><td>.34 / .16</td></tr>
+            <tr><td>DP + local features</td><td>.44<span class="pm">±.03</span></td><td>.11<span class="pm">±.02</span></td><td>.06<span class="pm">±.01</span></td><td>.10<span class="pm">±.03</span></td><td>.01<span class="pm">±.01</span></td><td>.26 / .14</td></tr>
+            <tr class="ours"><td>FactorDP</td><td>.66<span class="pm">±.05</span></td><td>.22<span class="pm">±.04</span></td><td>.18<span class="pm">±.00</span></td><td>.30<span class="pm">±.00</span></td><td>.04<span class="pm">±.01</span></td><td>.33 / .27</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Success rate, mean ± std over 3 training seeds, each at its final checkpoint. Unseen
+        pairs: all 15 for 𝓕<sub>k0</sub>, the 6 held out for 𝓕<sub>k9</sub>. Test: the frozen test set (w/o I: the
+        10 triples without the tilted peg). Retention: composition success divided by single-constraint success.</p>
+
+      <figure class="media-frame media-frame--wide">
+        <div class="figure-card"><img src="static/images/pairs.png" alt="Success on every pair" loading="lazy"></div>
+        <figcaption><b>Every pair.</b> Success of each policy on all 15 constraint pairs.</figcaption>
+      </figure>
+
+      <div class="aside-anchor">
+        <aside class="aside-note">
+          <strong>Retention</strong>
+          <p class="big">51%</p>
+          <p>of single-constraint success is kept on unseen pairs by FactorDP, against 23% for Diffusion Policy.</p>
+        </aside>
+        <figure class="media-frame">
+          <div class="figure-card"><img src="static/images/retention.png" alt="Retention of single-constraint success" loading="lazy"></div>
+          <figcaption><b>Retention.</b> The share of single-constraint success kept under composition. It divides out
+            the difference in single skills. ATOM-Bench reports the same pattern for monolithic policies on a real
+            robot, but its tasks and conditions differ, so the numbers are not directly comparable.</figcaption>
+        </figure>
+      </div>
+
+      <figure class="media-frame">
+        <div class="figure-card"><img src="static/images/scaling.png" alt="Success against number of constraints" loading="lazy"></div>
+        <figcaption><b>Number of constraints.</b> Success falls as constraints are added, for every policy. FactorDP
+          stays ahead up to three constraints; beyond that, composition remains open.</figcaption>
+      </figure>
+
+      <!-- experts -->
+      <h3 id="experts">What each expert contributes</h3>
+      <p>In post + duct scenes we run FactorDP with the mask overridden, so that only some experts are summed.
+        The base alone collides. Adding the post expert detours around the post but still runs into the duct; adding
+        the duct expert lifts the tool over the duct but keeps it on the post. Only the sum clears both: success
+        rises from 0%, 8% and 2% to 50%, although the two experts were never trained together.</p>
+
+      <figure class="media-frame">
+        <div class="video-player">
+          <span class="speed-badge">2×</span>
+          <video src="static/videos/experts_OL.mp4" poster="static/videos/experts_OL.jpg" muted loop playsinline preload="metadata"></video>
+        </div>
+        <figcaption><b>Switching experts on and off</b> in one post + duct scene, with the same sampling seed.</figcaption>
+      </figure>
+
+      <figure class="media-frame media-frame--wide">
+        <div class="figure-card"><img src="static/images/fig6_expert_rollouts.png" alt="Closed-loop rollouts with experts switched on and off" loading="lazy"></div>
+        <figcaption><b>Over 24 scenes.</b> Tool paths and outcome statistics with the base alone, one expert, or
+          both.</figcaption>
+      </figure>
+
+      <figure class="media-frame media-frame--wide">
+        <div class="figure-card"><img src="static/images/fig7_expert_influence.png" alt="How far each expert moves the plan" loading="lazy"></div>
+        <figcaption><b>When each expert acts.</b> We re-sample each chunk without one expert from the same noise.
+          Removing the post or duct expert moves the planned path by 1.2 and 0.9&nbsp;cm (median) while its fixture
+          is ahead, but by under 1&nbsp;mm once it is passed.</figcaption>
+      </figure>
+
+      <!-- ablations -->
+      <h3 id="ablations">Locality, not capacity</h3>
+      <p>FactorDP differs from Diffusion Policy in three ways: the sum, the local inputs, and size. Removing any one
+        of the first two breaks composition. Summing a single network's own conditional predictions at inference
+        time, as composable diffusion does, is not enough either. Neither is doubling Diffusion Policy's size.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Policy</th><th class="l">Inputs</th><th class="l">Structure</th><th>Params</th><th>Singles</th><th>Pairs / 3</th></tr></thead>
+          <tbody>
+            <tr><td>Diffusion Policy</td><td class="l">full</td><td class="l">one network</td><td>4.7M</td><td>.34</td><td>.08 / .02</td></tr>
+            <tr><td>DP, large</td><td class="l">full</td><td class="l">one network</td><td>11.4M</td><td>.44</td><td>.12 / .04</td></tr>
+            <tr><td>DP + local features</td><td class="l">local</td><td class="l">one network</td><td>5.0M</td><td>.39</td><td>.05 / .01</td></tr>
+            <tr><td>DP, composed at inference</td><td class="l">full</td><td class="l">one network, summed</td><td>4.7M</td><td>.34</td><td>.10 / .04</td></tr>
+            <tr><td>Factorized, full obs.</td><td class="l">full</td><td class="l">sum of experts</td><td>12.6M</td><td>.36</td><td>.05 / .00</td></tr>
+            <tr class="ours"><td>FactorDP</td><td class="l">local</td><td class="l">sum of experts</td><td>12.1M</td><td>.66</td><td>.33 / .11</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Ablations on 𝓕<sub>k0</sub>, mean of 3 seeds. The sum composes only when each expert
+        sees just its own constraint.</p>
+
+      <!-- ------------------------------------------------------------ modular -->
+      <h2 id="modular">Adding a constraint</h2>
+      <p>We train both policies without the keyed seat, then add it from its 400 demonstrations. FactorDP trains
+        only a new expert; every old network stays frozen, so every subset without the keyed seat behaves exactly as
+        before. Fine-tuning Diffusion Policy on the new data erases the old skills.</p>
+
+      <div class="demo" data-gallery>
+        <div class="demo__label"><span class="demo__task" data-gallery-title>Old skill: obstacle post</span><span class="demo__meta">FactorDP + new expert (left) vs. fine-tuned DP (right) · 2×</span></div>
+        <div class="video-player">
+          <video src="static/videos/add_O.mp4" poster="static/videos/add_O.jpg" muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="demo__gallery">
+          <button class="demo__thumb" data-active="true" data-src="static/videos/add_O.mp4" data-poster="static/videos/add_O.jpg" data-title="Old skill: obstacle post"><img src="static/videos/add_O.jpg" alt="" loading="lazy"><span>old: O</span></button>
+          <button class="demo__thumb" data-src="static/videos/add_LY.mp4" data-poster="static/videos/add_LY.jpg" data-title="New pair: duct + keyed seat"><img src="static/videos/add_LY.jpg" alt="" loading="lazy"><span>new: L+Y</span></button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Policy</th><th>Y</th><th>Pairs with Y</th><th>Old singles</th><th>Pairs w/o Y</th></tr></thead>
+          <tbody>
+            <tr class="ours"><td>FactorDP, new expert only</td><td>.76<span class="pm">±.07</span></td><td>.30<span class="pm">±.02</span></td><td>.56<span class="pm">±.01</span></td><td>.32<span class="pm">±.01</span></td></tr>
+            <tr><td>DP, fine-tuned on Y</td><td>.46<span class="pm">±.06</span></td><td>.06<span class="pm">±.01</span></td><td>.00<span class="pm">±.00</span></td><td>.00<span class="pm">±.00</span></td></tr>
+            <tr><td>DP, fine-tuned on Y + replay</td><td>.35<span class="pm">±.02</span></td><td>.12<span class="pm">±.04</span></td><td>.40<span class="pm">±.05</span></td><td>.08<span class="pm">±.01</span></td></tr>
+            <tr class="group"><td colspan="5">Reference: trained jointly on all six</td></tr>
+            <tr><td>FactorDP, joint</td><td>.85</td><td>.39</td><td>.62</td><td>.31</td></tr>
+            <tr><td>DP, joint</td><td>.40</td><td>.09</td><td>.33</td><td>.07</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Adding the keyed seat (Y), mean ± std over 3 seeds on development episodes. Replay:
+        fine-tuning on the new data plus all old data.</p>
+
+      <!-- ------------------------------------------------------------ failures -->
+      <h2 id="failures">Where composition fails</h2>
+      <p>FactorDP composes the path constraints with each other (post + duct 46%, duct + gap 58%), with the force
+        limit (65–68%) and with the keyed seat (60%). It does not compose the post with the gap (3%), for a reason we
+        have not established. The tilted peg is rarely solved even alone (6%, against 99% for the scripted expert):
+        the nut jams 3–14&nbsp;mm off the axis, and the demonstrations contain no recoveries.</p>
+
+      <div class="demo" data-gallery>
+        <div class="demo__label"><span class="demo__task" data-gallery-title>Post + gap</span><span class="demo__meta">FactorDP failure case · 2×</span></div>
+        <div class="video-player">
+          <video src="static/videos/fail_OG.mp4" poster="static/videos/fail_OG.jpg" muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="demo__gallery">
+          <button class="demo__thumb" data-active="true" data-src="static/videos/fail_OG.mp4" data-poster="static/videos/fail_OG.jpg" data-title="Post + gap"><img src="static/videos/fail_OG.jpg" alt="" loading="lazy"><span>O+G</span></button>
+          <button class="demo__thumb" data-src="static/videos/fail_I.mp4" data-poster="static/videos/fail_I.jpg" data-title="Tilted peg"><img src="static/videos/fail_I.jpg" alt="" loading="lazy"><span>I alone</span></button>
+        </div>
+      </div>
+
+      <div class="aside-anchor">
+        <aside class="aside-note">
+          <strong>Pre-registered test</strong>
+          <p>We fixed the test before measuring. Spearman ρ = −0.14 (p = 0.70) over the ten pairs without the tilted peg.</p>
+        </aside>
+        <p><strong>Is it overlap?</strong> A natural guess is that composition fails where two experts correct the
+          same action at the same time. We measured this overlap for every pair. Post + gap overlaps most among the ten
+          pairs without the tilted peg (0.43), but post + duct (0.37) and gap + keyed seat (0.39) overlap almost as
+          much and still compose. Overlap alone does not predict failure. Whether <em>opposing</em> corrections
+          do is a hypothesis we test in Stage 2.</p>
+      </div>
+
+      <!-- ------------------------------------------------------------ stage 2 -->
+      <h2 id="stage2">Stage 2 plan</h2>
+      <p>The paper follows RSS 2027's two-stage process. The experiments planned for the full paper are:</p>
+      <ol class="roadmap">
+        <li><b>Sampling vs. modelling.</b> Annealed MCMC sampling on four or more constraints, to separate sampling
+          errors from modelling errors.</li>
+        <li><b>Interacting constraints.</b> A signed interference measure that tests whether opposing corrections
+          explain failures, and pairwise experts ε<sub>ij</sub>, trained only for interacting pairs such as post + gap.</li>
+        <li><b>Recovery.</b> Recovery-augmented demonstrations (DART) for the tilted peg.</li>
+        <li><b>The decomposition, directly.</b> A base trained on no-constraint data alone and frozen.</li>
+        <li><b>Stronger baselines.</b> LoRA adapters on Diffusion Policy for adding a constraint, and a VLA trained with
+          three seeds on all demonstrations.</li>
+        <li><b>Real robot.</b> A Franka FR3 on two to three constraint pairs.</li>
+      </ol>
+
+      <!-- ------------------------------------------------------------ bibtex -->
+      <h2 id="bibtex">BibTeX</h2>
+      <div class="bibtex">
+        <button class="bibtex__copy" type="button">Copy</button>
+<pre>@inproceedings{factordp2027,
+  title     = {Rules Add Up: Factorized Diffusion Policies for
+               Unseen Combinations of Contact-Rich Constraints},
+  author    = {Anonymous},
+  booktitle = {Robotics: Science and Systems (RSS), under review},
+  year      = {2027}
+}</pre>
+      </div>
+
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div>
+      <div class="footer__mark"><span class="accent">Factor</span>DP</div>
+      <div class="footer__tag">Rules Add Up: Factorized Diffusion Policies for Unseen Combinations of Contact-Rich Constraints</div>
+    </div>
+    <div class="footer__links">
+      <a href="https://github.com/radwamuhammad47/FactorDP">Code</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

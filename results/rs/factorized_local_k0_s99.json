@@ -1,0 +1,23 @@
+{
+ "model": "factorized_local",
+ "split": "k0",
+ "seed": 99,
+ "n_params": 4321664,
+ "train_time_s": 22.098268508911133,
+ "results": {
+  "-": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "O": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  }
+ }
+}

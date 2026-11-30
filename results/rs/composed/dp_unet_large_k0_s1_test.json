@@ -1,0 +1,148 @@
+{
+ "ckpt": "dp_unet_large_k0_s1",
+ "kind": "test",
+ "t_max": 600,
+ "mean_success": 0.05,
+ "results": {
+  "GIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.45,
+   "pass_Y": 1.0,
+   "pass_F": 0.45
+  },
+  "GIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.35,
+   "pass_Y": 0.25,
+   "pass_F": 1.0
+  },
+  "GYF": {
+   "success": 0.05,
+   "seated": 0.2,
+   "pass_contact": 0.85,
+   "pass_Y": 0.55,
+   "pass_F": 0.45
+  },
+  "IYF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 1.0,
+   "pass_Y": 0.4,
+   "pass_F": 0.2
+  },
+  "LGF": {
+   "success": 0.15,
+   "seated": 0.3,
+   "pass_contact": 0.5,
+   "pass_Y": 1.0,
+   "pass_F": 0.55
+  },
+  "LGI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.2,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "LGY": {
+   "success": 0.05,
+   "seated": 0.1,
+   "pass_contact": 0.4,
+   "pass_Y": 0.5,
+   "pass_F": 1.0
+  },
+  "LIF": {
+   "success": 0.0,
+   "seated": 0.05,
+   "pass_contact": 0.3,
+   "pass_Y": 1.0,
+   "pass_F": 0.65
+  },
+  "LIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.2,
+   "pass_Y": 0.35,
+   "pass_F": 1.0
+  },
+  "LYF": {
+   "success": 0.05,
+   "seated": 0.15,
+   "pass_contact": 0.8,
+   "pass_Y": 0.4,
+   "pass_F": 0.55
+  },
+  "OGF": {
+   "success": 0.0,
+   "seated": 0.05,
+   "pass_contact": 0.15,
+   "pass_Y": 1.0,
+   "pass_F": 0.75
+  },
+  "OGI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.05,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OGY": {
+   "success": 0.1,
+   "seated": 0.1,
+   "pass_contact": 0.2,
+   "pass_Y": 0.25,
+   "pass_F": 1.0
+  },
+  "OIF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.45,
+   "pass_Y": 1.0,
+   "pass_F": 0.7
+  },
+  "OIY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.3,
+   "pass_Y": 0.4,
+   "pass_F": 1.0
+  },
+  "OLF": {
+   "success": 0.45,
+   "seated": 0.6,
+   "pass_contact": 0.95,
+   "pass_Y": 1.0,
+   "pass_F": 0.5
+  },
+  "OLG": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.15,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OLI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.5,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OLY": {
+   "success": 0.05,
+   "seated": 0.15,
+   "pass_contact": 0.95,
+   "pass_Y": 0.5,
+   "pass_F": 1.0
+  },
+  "OYF": {
+   "success": 0.1,
+   "seated": 0.2,
+   "pass_contact": 0.55,
+   "pass_Y": 0.3,
+   "pass_F": 0.8
+  }
+ }
+}

@@ -1,0 +1,80 @@
+% Fig. 2  Inside one expert: Diffusion Policy's conditional 1-D temporal UNet over the action chunk (a) and its
+% FiLM-conditioned residual block (b). Channel widths C1-C2-C3 = 64-128-256 for the base, 32-64-128 for each
+% constraint expert; conditioning width = 128 + dim(phi) = 173 (base) or 144 (expert). (compgen/ms/unet.py)
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% ------------------------------------------------------------------ (a) temporal UNet
+% tensor block: width ~ channels, height ~ time steps
+\newcommand{\tens}[6]{% #1 name, #2 x-centre, #3 y-top, #4 width, #5 height, #6 label
+  \node[draw=base, fill=base!18, line width=0.6pt, minimum width=#4cm, minimum height=#5cm, inner sep=0pt,
+        anchor=center] (#1) at (#2,#3) {};
+  \node[font=\tiny, text=ink, anchor=north] at (#1.south) {#6};}
+\node[font=\footnotesize\bfseries, anchor=west] at (-0.6,4.05) {(a)};
+\node[font=\footnotesize, anchor=west] at (-0.2,4.05) {temporal UNet over the chunk \ (channels $\times$ time steps)};
+
+\tens{in}{0}{2.2}{0.18}{2.4}{$10\!\times\!16$}
+\tens{d1}{1.55}{2.2}{0.45}{2.4}{$C_1\!\times\!16$}
+\tens{d2}{3.2}{2.2}{0.7}{1.2}{$C_2\!\times\!8$}
+\tens{d3}{4.9}{2.2}{0.95}{0.6}{$C_3\!\times\!4$}
+\tens{m}{6.55}{2.2}{0.95}{0.6}{$C_3\!\times\!4$}
+\tens{u1}{8.25}{2.2}{0.7}{1.2}{$C_2\!\times\!8$}
+\tens{u2}{9.9}{2.2}{0.45}{2.4}{$C_1\!\times\!16$}
+\tens{out}{11.2}{2.2}{0.18}{2.4}{$10\!\times\!16$}
+\node[font=\scriptsize, anchor=south] at (in.north) {$\act^k$};
+\node[font=\scriptsize, anchor=south] at (out.north) {$\hat\eps_i$};
+
+\tikzset{op/.style={font=\tiny, text=muted, align=center}}
+\draw[arr] (in.east) -- node[op, above] {R, R} (d1.west);
+\draw[arr] (d1.east) -- node[op, above] {$\downarrow$2\\R, R} (d2.west);
+\draw[arr] (d2.east) -- node[op, above] {$\downarrow$2\\R, R} (d3.west);
+\draw[arr] (d3.east) -- node[op, above] {R, R} (m.west);
+\draw[arr] (m.east) -- node[op, above] {concat\\R, R, $\uparrow$2} (u1.west);
+\draw[arr] (u1.east) -- node[op, above] {concat\\R, R, $\uparrow$2} (u2.west);
+\draw[arr] (u2.east) -- node[op, above] {conv} (out.west);
+% skips into the concatenations
+\coordinate (j1) at ($(m.east)!0.5!(u1.west)$);
+\coordinate (j2) at ($(u1.east)!0.5!(u2.west)$);
+\draw[dashed arr] ($(d3.south)+(0.32,0)$) -- ++(0,-0.5) -| node[op, pos=0.25, below] {skip, $C_3\!\times\!4$} (j1);
+\draw[dashed arr] ($(d2.south)+(0.26,0)$) -- ++(0,-1.0) -| node[op, pos=0.25, below] {skip, $C_2\!\times\!8$} (j2);
+\node[lbl, anchor=north west, text width=11.2cm, align=left] at (-0.2,0.05)
+  {R: FiLM residual block (b), conditioned on the same vector $c$ at every level.
+   $\downarrow$2: stride-2 convolution; $\uparrow$2: transposed convolution.\\
+   Base $\eps_0$: $(C_1,C_2,C_3)=(64,128,256)$, 4.50M parameters. Constraint expert $\eps_i$: $(32,64,128)$,
+   1.27M parameters.};
+
+% ------------------------------------------------------------------ (b) FiLM residual block
+\begin{scope}[shift={(13.0,0)}]
+\node[font=\footnotesize\bfseries, anchor=west] at (-0.4,4.05) {(b)};
+\node[font=\footnotesize, anchor=west] at (0.0,4.05) {FiLM residual block R};
+\tikzset{blk/.style={draw=base, fill=base!14, rounded corners=1.5pt, line width=0.6pt, font=\scriptsize,
+                     minimum width=1.7cm, minimum height=4.6mm, inner sep=1pt}}
+\node[font=\scriptsize] (x) at (0.85,3.55) {$h_{\text{in}}\in\mathbb{R}^{C_{\text{in}}\times T}$};
+\node[blk, below=2.4mm of x] (c1) {Conv1d $k{=}5$};
+\node[blk, below=1.4mm of c1] (g1) {GroupNorm(8), Mish};
+\node[circle, draw=ink, fill=white, inner sep=0pt, minimum size=4mm, font=\scriptsize, below=2.6mm of g1] (film) {$\odot{+}$};
+\node[blk, below=2.6mm of film] (c2) {Conv1d $k{=}5$};
+\node[blk, below=1.4mm of c2] (g2) {GroupNorm(8), Mish};
+\node[sumnode, minimum size=4.2mm, font=\scriptsize, below=2.6mm of g2] (add) {$+$};
+\node[font=\scriptsize, below=1.6mm of add] (y) {$h_{\text{out}}\in\mathbb{R}^{C\times T}$};
+\draw[arr] (x) -- (c1); \draw[arr] (c1) -- (g1); \draw[arr] (g1) -- (film); \draw[arr] (film) -- (c2);
+\draw[arr] (c2) -- (g2); \draw[arr] (g2) -- (add); \draw[arr] (add) -- (y);
+\draw[arr] (x.west) -- ++(-0.3,0) |- node[op, pos=0.4, left] {1$\times$1 conv\\if $C_{\text{in}}\!\neq\! C$} (add.west);
+\node[font=\tiny, text=muted, anchor=north west] at ($(film.south east)+(0,0.05)$) {$\gamma\odot h+\beta$};
+
+% conditioning path: c = [e(k); phi_i(o)] -> (gamma, beta)
+\node[box=ink, fill=white, font=\scriptsize, text width=1.8cm] (k) at (3.0,3.3) {step $k$: sinusoid\\(64), MLP $\to$ 128};
+\node[box=cO, font=\scriptsize, text width=1.8cm] (phi) at (5.0,3.3) {features $\phi_i(o)$\\16 (base: 45)};
+\node[box=ink, fill=white, font=\scriptsize, text width=2.6cm] (c) at (4.0,2.35) {$c=[\,e(k);\,\phi_i(o)\,]$\\{\color{muted}144 (expert) / 173 (base)}};
+\node[box=ink, fill=white, font=\scriptsize] (lin) at (4.0,1.45) {Mish, Linear $\to(\gamma,\beta)\in\mathbb{R}^{2C}$};
+\draw[arr] (k.south) -- (k.south |- c.north);
+\draw[arr] (phi.south) -- (phi.south |- c.north);
+\draw[arr] (c) -- (lin);
+\draw[arr] (lin.west) -| ($(film.east)+(0.75,0)$) -- (film.east);
+\node[lbl, anchor=north, text width=3.4cm] at (4.0,1.0) {the only place the observation enters the network};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

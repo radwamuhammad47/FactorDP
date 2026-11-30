@@ -1,0 +1,23 @@
+{
+ "model": "mono_local_tf",
+ "split": "k0",
+ "seed": 102,
+ "n_params": 3373472,
+ "train_time_s": 3850.3197453022003,
+ "results": {
+  "-": {
+   "success": 0.2916666666666667,
+   "seated": 0.2916666666666667,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "O": {
+   "success": 0.375,
+   "seated": 0.375,
+   "pass_contact": 0.625,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  }
+ }
+}

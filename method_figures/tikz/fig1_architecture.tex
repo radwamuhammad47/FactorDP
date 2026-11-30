@@ -1,0 +1,119 @@
+% Fig. 1  FactorDP architecture: observation -> base/constraint feature maps -> UNet experts -> masked sum
+% -> DDIM sampling of an action chunk. Numbers are those of the trained model (compgen/rs/policy.py).
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% ------------------------------------------------------------------ observation vector (59-D)
+\def\u{0.103}  % cm per dimension
+\newcommand{\seg}[4]{% #1 y-top, #2 dims, #3 label, #4 fill
+  \fill[#4] (0,#1) rectangle (0.42,#1-#2*\u);
+  \draw[white, line width=0.6pt] (0,#1-#2*\u) -- (0.42,#1-#2*\u);
+  \node[anchor=east, font=\tiny, text=muted, inner sep=1.5pt] at (0,#1-#2*\u/2) {#3};}
+\seg{3.55}{7}{joints $q$ (7)}{pattern=north east lines, pattern color=muted!60}
+\seg{2.829}{2}{fingers (2)}{base!45}
+\seg{2.623}{9}{tool pose (9)}{base!25}
+\seg{1.696}{6}{wrist F/T (6)}{base!45}
+\seg{1.078}{9}{nut pose (9)}{base!25}
+\seg{0.151}{9}{peg pose (9)}{base!45}
+\seg{-0.776}{2}{key dir.\ (2)}{cY!50}
+\seg{-0.982}{2}{post $xy$ (2)}{cO!50}
+\seg{-1.188}{2}{duct $y,h$ (2)}{cL!50}
+\seg{-1.394}{4}{gap $xy,w,h$ (4)}{cG!50}
+\seg{-1.806}{6}{mask $S$ (6)}{ink!70}
+\seg{-2.424}{1}{clock $t$ (1)}{pattern=north east lines, pattern color=muted!60}
+\draw[muted, line width=0.5pt] (0,3.55) rectangle (0.42,-2.527);
+\node[font=\scriptsize, anchor=south] at (0.21,3.6) {$o\in\mathbb{R}^{59}$};
+\node[lbl, anchor=north, text width=2.3cm] at (-0.55,-2.62) {hatched: set to zero\\before every network};
+\newcommand{\obsbrace}[3]{\draw[decorate, decoration={brace, amplitude=3pt, mirror}, muted, line width=0.5pt]
+  (-1.72,#1) -- (-1.72,#2) node[midway, left=4pt, lbl, rotate=90, anchor=south] {#3};}
+\obsbrace{3.53}{1.10}{proprioception}
+\obsbrace{1.06}{-0.96}{objects}
+\obsbrace{-1.00}{-1.79}{fixtures}
+
+% ------------------------------------------------------------------ columns
+\def\xf{3.3}    % feature maps
+\def\xn{7.35}   % networks
+\def\xg{9.4}    % gates
+\def\xs{10.25}  % sum
+\def\yB{2.92}
+
+% base row
+\node[feat=base, text width=3.9cm, minimum height=8mm, align=left] (fB) at (\xf,\yB)
+  {$\phi_0(o)\in\mathbb{R}^{45}$ (task frame): tool, nut and peg poses; nut in the peg frame; handle and nut in the tool frame};
+\node[net=base, text width=2.9cm, minimum height=10mm] (nB) at (\xn,\yB)
+  {\textbf{base} \ $\eps_0(\act^k,k,\phi_0)$\\[-1pt]{\tiny 1-D UNet 64--128--256 \,$\cdot$\, 4.50M}};
+\draw[arr] (0.42,\yB) -- (fB.west);
+\draw[arr] (fB.east) -- (nB.west);
+
+% expert rows
+\node[lbl, anchor=south] at (\xf,1.82) {constraint-local features $\phi_i(o)\in\mathbb{R}^{16}$ [dims used]};
+\node[lbl, anchor=south] at (\xn,1.82) {one expert per constraint};
+\begin{scope}[on background layer]
+  \draw[ink!70, line width=0.55pt, dash pattern=on 2pt off 1.5pt] (\xg,1.45) -- (\xg,-2.95);
+\end{scope}
+\foreach \r/\c/\y/\txt/\d in {
+  O/cO/1.45/{tool, nut, peg $-$ post axis ($xy$); tool, nut heights}/8,
+  L/cL/0.70/{tool, nut, peg $-$ duct ($y$); heights above the duct top}/5,
+  G/cG/-0.05/{tool, nut, peg $-$ gap centre; gap $w,h$; tool orientation}/13,
+  I/cI/-0.80/{nut pose and tool position in the tilted-peg frame; peg axis}/15,
+  Y/cY/-1.55/{handle direction vs.\ key direction; nut position (peg frame)}/8,
+  F/cF/-2.30/{wrist force/torque; nut in the peg frame; finger opening}/11}{
+  \node[tag=\c] (t\r) at (0.85,\y) {\r};
+  \node[feat=\c, text width=3.9cm, minimum height=5.8mm, anchor=center, align=left] (f\r) at (\xf,\y)
+    {\txt\ {\color{muted}[\d]}};
+  \node[net=\c, text width=2.9cm, minimum height=5.8mm] (n\r) at (\xn,\y)
+    {$\eps_{\mathrm{\r}}(\act^k,k,\phi_{\mathrm{\r}})$\\[-1.5pt]{\tiny UNet 32--64--128 \,$\cdot$\, 1.27M}};
+  \node[circle, draw=\c, line width=0.7pt, fill=white, inner sep=0pt, minimum size=4mm, font=\scriptsize]
+    (g\r) at (\xg,\y) {$\times$};
+  \node[font=\tiny, text=muted, anchor=south west, inner sep=1pt] at ($(g\r.north east)+(-0.06,-0.06)$) {$m_{\mathrm{\r}}$};
+  \draw[arr] (0.42,\y) -- (t\r.west);
+  \draw[arr] (t\r.east) -- (f\r.west);
+  \draw[arr] (f\r.east) -- (n\r.west);
+  \draw[arr] (n\r.east) -- (g\r.west);
+}
+
+% mask bus to the gates
+\draw[ink!70, line width=0.55pt, dash pattern=on 2pt off 1.5pt] (0.42,-2.1) -- (0.62,-2.1) |- (\xg,-2.95);
+\node[lbl, anchor=north, text width=7.4cm] at (5.0,-2.98)
+  {$m_i=[\,i\in S\,]$: expert $i$ is evaluated only when constraint $i$ is active};
+
+% sum
+\node[sumnode] (sum) at (\xs,0.55) {$+$};
+\draw[arr] (nB.east) -| (sum.north);
+\foreach \r in {O,L,G,I,Y,F}{\draw[arr] (g\r.east) -- ++(0.3,0) |- (sum.west);}
+
+% noisy chunk and step
+\node[box=ink, fill=white, anchor=south] (ak) at (\xn,3.72) {noisy chunk $\act^k\in\mathbb{R}^{16\times 10}$ and diffusion step $k$ \ {\color{muted}\scriptsize(input to every network)}};
+\draw[arr] (ak.south) -- (nB.north);
+
+% output and sampling loop
+\node[box=ink, fill=white, anchor=west, text width=2.6cm] (eps) at (\xs+0.45,0.55)
+  {$\eps_\theta(\act^k,k,o,S)$\\$=\eps_0+\sum_{i\in S}\eps_i$};
+\node[box=ink, fill=white, below=5mm of eps, text width=2.6cm] (ddim) {DDIM update\\$\act^k\rightarrow\act^{k-1}$};
+\draw[arr] (sum.east) -- (eps.west);
+\draw[arr] (eps) -- (ddim);
+\draw[dashed arr] (ddim.east) -- ++(0.3,0) |- (ak.east);
+\node[lbl, anchor=west, text width=1.3cm, align=left] at ($(ddim.east)+(0.32,1.4)$) {10 steps,\\$k{=}99\to0$};
+
+% action chunk tensor
+\begin{scope}[shift={($(ddim.south)+(-1.15,-2.25)$)}]
+  \foreach \t in {0,...,15}{
+    \foreach \j in {0,...,9}{
+      \pgfmathsetmacro{\shade}{\j<3 ? 55 : (\j<9 ? 30 : 75)}
+      \fill[ink!\shade, draw=white, line width=0.2pt] (\t*0.144,\j*0.12) rectangle ++(0.144,0.12);}}
+  \fill[white, opacity=0.7] (8*0.144,0) rectangle (16*0.144,1.2);
+  \draw[ink, line width=0.7pt] (0,0) rectangle (8*0.144,1.2);
+  \node[font=\tiny, anchor=north, text=muted] at (1.15,0) {16 steps = 0.8\,s at 20\,Hz};
+  \node[font=\tiny, anchor=west, text=muted] at (2.34,0.18) {position (3)};
+  \node[font=\tiny, anchor=west, text=muted] at (2.34,0.72) {rotation, 6-D (6)};
+  \node[font=\tiny, anchor=west, text=muted] at (2.34,1.14) {gripper (1)};
+  \node[font=\scriptsize, anchor=south] at (1.15,1.22) {$\act^0$: first 8 executed};
+  \coordinate (chunkTop) at (1.15,1.55);
+\end{scope}
+\draw[arr] (ddim.south) -- (chunkTop);
+\node[lbl, anchor=north, text width=3.2cm] at ($(ddim.south)+(0,-2.7)$) {then observe and replan};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,84 @@
+% Fig. 4  Training, composition and extension as activation patterns over (subset S) x (network).
+% (a) training on F_k0 (no-constraint data + each single constraint): each sample updates the base and at most
+% one expert; (b) test on unseen subsets: several experts are summed; (c) adding Y: only eps_Y is trained, on
+% Y data only, everything else frozen; actions for every subset without Y are unchanged by construction.
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\def\cw{0.42} \def\ch{0.36}
+% column headers: base + six experts
+\newcommand{\heads}{%
+  \node[font=\tiny, text=muted] at (0.5*\cw,0.32) {$\eps_0$};
+  \foreach \r/\c [count=\j] in {O/cO,L/cL,G/cG,I/cI,Y/cY,F/cF}{\node[tag=\c, minimum size=3.2mm, font=\tiny\bfseries] at (\j*\cw+0.5*\cw,0.3) {\r};}}
+% one row: #1 row index, #2 label, #3 list of active columns (0 = base, 1..6), #4 colour mode
+\newcommand{\row}[3]{%
+  \node[font=\scriptsize, anchor=east] at (-0.08,-#1*\ch-0.5*\ch) {#2};
+  \foreach \j in {0,...,6}{\draw[rule, line width=0.4pt, fill=white] (\j*\cw,-#1*\ch) rectangle ++(\cw,-\ch);}
+  \foreach \j/\c in {#3}{\fill[\c] (\j*\cw+0.04,-#1*\ch-0.04) rectangle ++(\cw-0.08,-\ch+0.08);}}
+
+% ================================================================== (a) training
+\begin{scope}
+\node[font=\footnotesize\bfseries, anchor=west] at (-1.1,1.0) {(a)};
+\node[font=\footnotesize, anchor=west] at (-0.7,1.0) {training on $\mathcal{F}_{k0}$ (no compositions)};
+\heads
+\row{0}{$\emptyset$}{0/base}
+\row{1}{O}{0/base,1/cO}
+\row{2}{L}{0/base,2/cL}
+\row{3}{G}{0/base,3/cG}
+\row{4}{I}{0/base,4/cI}
+\row{5}{Y}{0/base,5/cY}
+\row{6}{F}{0/base,6/cF}
+\node[lbl, anchor=north west, text width=4.7cm, align=left] at (-1.1,-2.65)
+  {One loss, all networks trained jointly:\\
+   $\mathcal{L}=\mathbb{E}\,\big\|\eps-\eps_0-\textstyle\sum_{i\in S}\eps_i\big\|^2$, $|S|\le1$.\\[3pt]
+   At the optimum (idealised):\\
+   $\eps_0\approx-\sigma_k\nabla\log p_k(\act\mid o,\emptyset)$\\
+   $\eps_i\approx-\sigma_k\big[\nabla\log p_k(\act\mid o,\{i\})$\\ \hspace*{3.2em}$-\,\nabla\log p_k(\act\mid o,\emptyset)\big]$:\\
+   each expert learns only its constraint's \emph{correction} to the unconstrained task.};
+\end{scope}
+
+% ================================================================== (b) composition
+\begin{scope}[shift={(6.0,0)}]
+\node[font=\footnotesize\bfseries, anchor=west] at (-1.4,1.0) {(b)};
+\node[font=\footnotesize, anchor=west] at (-1.0,1.0) {test: unseen subsets, zero-shot};
+\heads
+\row{0}{O + L}{0/base,1/cO,2/cL}
+\row{1}{L + G}{0/base,2/cL,3/cG}
+\row{2}{O + Y + F}{0/base,1/cO,5/cY,6/cF}
+\row{3}{L + G + F}{0/base,2/cL,3/cG,6/cF}
+\row{4}{O + L + Y + F}{0/base,1/cO,2/cL,5/cY,6/cF}
+\node[font=\scriptsize, text=muted] at (3.5*\cw,-5.4*\ch) {$\vdots$ \ (42 test subsets of 3--6)};
+\node[lbl, anchor=north west, text width=4.9cm, align=left] at (-1.4,-2.65)
+  {Summing the corrections samples (approximately) the product of experts\\[2pt]
+   $p(\act\mid o,S)\propto p(\act\mid o,\emptyset)\displaystyle\prod_{i\in S}\frac{p(\act\mid o,\{i\})}{p(\act\mid o,\emptyset)}$,\\[2pt]
+   exact if the constraints act on the action conditionally independently given the task; an
+   approximation when they compete for the same phase of the motion (post + gap).};
+\end{scope}
+
+% ================================================================== (c) adding a constraint
+\begin{scope}[shift={(12.2,0)}]
+\node[font=\footnotesize\bfseries, anchor=west] at (-1.1,1.0) {(c)};
+\node[font=\footnotesize, anchor=west] at (-0.7,1.0) {adding a constraint (Y)};
+\heads
+% frozen columns
+\foreach \j in {0,1,2,3,4,6}{\begin{scope}[shift={(\j*\cw+0.5*\cw,0.66)}]\fill[muted] (-0.06,-0.05) rectangle (0.06,0.04); \draw[muted, line width=0.5pt] (-0.035,0.04) arc (180:0:0.035 and 0.05);\end{scope}}
+\row{0}{$\emptyset$}{0/base!45}
+\row{1}{O}{0/base!45,1/cO!40}
+\row{2}{L}{0/base!45,2/cL!40}
+\row{3}{G}{0/base!45,3/cG!40}
+\row{4}{I}{0/base!45,4/cI!40}
+\row{5}{Y}{0/base!45,5/cY}
+\row{6}{F}{0/base!45,6/cF!40}
+\draw[cY, line width=1.1pt, rounded corners=1pt] (5*\cw-0.02,0.5) rectangle (6*\cw+0.02,-7*\ch-0.02);
+\draw[ink, line width=0.8pt] (-0.02,-5*\ch+0.02) rectangle (7*\cw+0.02,-6*\ch-0.02);
+\node[lbl, anchor=north west, text width=4.6cm, align=left] at (-1.1,-2.65)
+  {Train only $\eps_{\mathrm{Y}}$ (1.27M of 12.1M parameters) on Y demonstrations only; base and old experts
+   frozen (faded). No old data is replayed.\\[3pt]
+   For every $S\not\ni\mathrm{Y}$ the sum $\eps_0+\sum_{i\in S}\eps_i$ is unchanged, so old behaviour is
+   identical by construction; $\eps_{\mathrm{Y}}$ composes with experts it was never trained with
+   (unseen pairs with Y: .30, vs.\ .39 joint).};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,23 @@
+{
+ "model": "dp_unet",
+ "split": "k0",
+ "seed": 94,
+ "n_params": 4656586,
+ "train_time_s": 3292.89204955101,
+ "results": {
+  "-": {
+   "success": 0.16666666666666666,
+   "seated": 0.25,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "O": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.25,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  }
+ }
+}

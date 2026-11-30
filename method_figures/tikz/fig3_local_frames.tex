@@ -1,0 +1,157 @@
+% Fig. 3  Constraint-local inputs. (a) top view, (b) side view: each path expert reads the tool, nut and peg
+% relative to its own fixture. (c) the peg frame used by I, Y and F. (d) why: in an unseen pair the full
+% observation is a joint input never seen in training, while each expert's local input is one it was trained on.
+% Geometry is schematic but uses the benchmark's dimensions (post r 3 cm, h 21 cm; duct 10-14 cm; racks
+% 20-22 cm; gap 20-22 cm; peg 10 cm). Feature lists follow local_features() in compgen/rs/policy.py.
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{vec/.style={->, line width=0.7pt, draw=#1}, objlbl/.style={font=\tiny, text=muted},
+         fixture/.style={fill=rule!70, draw=muted, line width=0.4pt}}
+
+% ================================================================== (a) top view
+\node[font=\footnotesize\bfseries, anchor=west] at (-0.3,3.05) {(a)};
+\node[font=\footnotesize, anchor=west] at (0.1,3.05) {top view: path experts O, L, G};
+\fill[panel, rounded corners=3pt] (-0.3,-0.35) rectangle (8.1,2.8);
+% nut start (left) and peg (right)
+\coordinate (nut) at (0.45,1.2);  \coordinate (peg) at (7.55,1.25);
+\draw[draw=muted, fill=white, line width=0.5pt] ($(nut)+(-0.18,-0.18)$) rectangle ++(0.36,0.36);
+\fill[muted] (nut) circle (0.05);
+\node[objlbl, below=0.2] at (nut) {nut};
+\draw[fixture] ($(peg)+(-0.12,-0.12)$) rectangle ++(0.24,0.24);
+\node[objlbl, below=0.15] at (peg) {peg};
+% tool (gripper above the nut, carrying): a small marker on its way
+\coordinate (tool) at (1.55,1.7);
+\draw[ink, line width=0.6pt] ($(tool)+(-0.12,0.08)$) -- ++(0,-0.16) ($(tool)+(0.12,0.08)$) -- ++(0,-0.16)
+      ($(tool)+(-0.12,0)$) -- ++(0.24,0);
+\node[objlbl, above=0.08] at (tool) {tool};
+% post O
+\coordinate (post) at (2.75,1.22);
+\draw[fixture] (post) circle (0.2);
+\draw[cO, line width=0.6pt, ->] (post) -- ++(0.45,0) node[font=\tiny, right, inner sep=1pt] {$x$};
+\draw[cO, line width=0.6pt, ->] (post) -- ++(0,0.45) node[font=\tiny, above, inner sep=1pt] {$y$};
+\node[tag=cO] at ($(post)+(-0.15,-0.65)$) {O};
+\draw[vec=cO, dash pattern=on 1.5pt off 1pt] (post) -- (tool);
+\draw[vec=cO, dash pattern=on 1.5pt off 1pt] (post) -- (nut);
+% duct L (spans the cell along x -> vertical band here)
+\coordinate (duct) at (4.45,1.2);
+\fill[cL!25, draw=cL, line width=0.4pt] (4.3,-0.25) rectangle (4.6,2.7);
+\draw[cL, line width=0.6pt, ->] (4.45,0.1) -- ++(0.5,0) node[font=\tiny, right, inner sep=1pt] {$n$};
+\node[tag=cL] at (4.45,-0.0) {L};
+\draw[vec=cL, dash pattern=on 1.5pt off 1pt] (4.45,1.7) -- (tool |- 0,1.7) node[pos=0.35, below, font=\tiny, text=cL, inner sep=1.5pt] {$d$};
+% gap G (two racks)
+\coordinate (gap) at (6.1,1.25);
+\draw[fixture] (5.95,1.95) rectangle (6.25,2.7);
+\draw[fixture] (5.95,-0.25) rectangle (6.25,0.55);
+\draw[cG, line width=0.6pt, <->] (6.4,0.55) -- (6.4,1.95) node[pos=0.85, right, font=\tiny, text=cG, inner sep=1pt] {$w$};
+\fill[cG] (gap) circle (0.04);
+\node[tag=cG] at (5.65,0.75) {G};
+\draw[vec=cG, dash pattern=on 1.5pt off 1pt] (gap) -- (peg);
+% nominal path
+\draw[muted, line width=0.5pt, dash pattern=on 0.5pt off 1.2pt] (nut) .. controls (2.0,2.2) and (3.5,1.9) .. (4.45,1.55) .. controls (5.4,1.25) .. (peg);
+\node[lbl, anchor=north west, text width=8cm, align=left] at (-0.25,-0.4)
+  {O: tool, nut, peg $-$ post axis in $xy$.\quad L: signed distance to the duct along its normal $n$.\\
+   G: tool, nut, peg $-$ gap centre; gap width $w$, rack height; tool orientation.};
+
+% ================================================================== (b) side view
+\begin{scope}[shift={(8.8,0)}]
+\node[font=\footnotesize\bfseries, anchor=west] at (-0.3,3.05) {(b)};
+\node[font=\footnotesize, anchor=west] at (0.1,3.05) {side view: heights};
+\fill[panel, rounded corners=3pt] (-0.3,-0.35) rectangle (4.3,2.8);
+\draw[muted, line width=0.8pt] (-0.2,0) -- (4.2,0) node[objlbl, below left] {table};
+\draw[bad!70, line width=0.6pt, dash pattern=on 3pt off 2pt] (-0.2,2.45) -- (4.2,2.45) node[font=\tiny, text=bad!80, below left] {gantry: tool-height limit};
+\draw[fixture] (0.55,0) rectangle (0.95,2.1);                  % post, 21 cm
+\node[tag=cO] at (0.75,1.0) {O};
+\fill[cL!25, draw=cL, line width=0.4pt] (2.0,0) rectangle (2.4,1.2);  % duct, 12 cm
+\node[tag=cL] at (2.2,0.55) {L};
+\draw[fixture] (3.5,0) rectangle (3.7,1.0);                     % peg, 10 cm
+\node[objlbl, above] at (3.6,1.0) {peg};
+\coordinate (tz) at (2.85,1.85);
+\draw[ink, line width=0.6pt] ($(tz)+(-0.12,0.08)$) -- ++(0,-0.16) ($(tz)+(0.12,0.08)$) -- ++(0,-0.16) ($(tz)+(-0.12,0)$) -- ++(0.24,0);
+\draw[draw=muted, fill=white, line width=0.5pt] ($(tz)+(-0.16,-0.36)$) rectangle ++(0.32,0.2);
+\node[objlbl, right=0.15] at (tz) {tool, nut};
+\draw[cL, line width=0.6pt, <->] (2.6,1.2) -- (2.6,1.62) node[midway, left, font=\tiny, text=cL, inner sep=1pt] {$z-h$};
+\draw[cL, line width=0.5pt] (2.4,1.2) -- (2.7,1.2);
+\draw[cO, line width=0.6pt, <->] (1.15,0) -- (1.15,1.85) node[midway, right, font=\tiny, text=cO, inner sep=1pt] {tool $z$};
+\node[lbl, anchor=north west, text width=4.4cm, align=left] at (-0.25,-0.4)
+  {The post and racks are taller than the gantry limit: they must be passed around, the duct can be passed over.};
+\end{scope}
+
+% ================================================================== (c) peg frame
+\begin{scope}[shift={(13.85,0)}]
+\node[font=\footnotesize\bfseries, anchor=west] at (-0.3,3.05) {(c)};
+\node[font=\footnotesize, anchor=west] at (0.1,3.05) {peg frame: I, Y, F};
+\fill[panel, rounded corners=3pt] (-0.3,-0.35) rectangle (3.9,2.8);
+% tilted peg (I)
+\begin{scope}[shift={(0.9,0.1)}, rotate=-20]
+  \draw[fixture] (-0.12,0) rectangle (0.12,1.25);
+  \draw[cI, line width=0.7pt, ->] (0,0) -- (0,2.0) node[font=\tiny, above, text=cI, inner sep=1pt] {$z_p$};
+  \draw[cI, line width=0.7pt, ->] (0,0) -- (0.55,0) node[font=\tiny, right, text=cI, inner sep=1pt] {$x_p$};
+  \draw[draw=muted, fill=white, line width=0.5pt] (-0.3,1.45) rectangle (0.3,1.65);   % nut above, off-axis
+\end{scope}
+\draw[muted, line width=0.4pt] (0.2,0.1) -- (1.6,0.1);
+\node[tag=cI] at (0.25,0.55) {I};
+\node[objlbl, anchor=west, text width=1.6cm, align=left] at (0.05,2.35) {nut pose in the\\tilted-peg frame};
+% key direction vs handle (Y), seen along z_p
+\begin{scope}[shift={(2.85,1.85)}]
+  \draw[draw=muted, fill=white, line width=0.5pt] (-0.3,-0.3) rectangle (0.3,0.3);
+  \draw[fixture] (-0.09,-0.09) rectangle (0.09,0.09);
+  \draw[cY, line width=0.9pt, ->] (0,0) -- (0.75,0.0) node[font=\tiny, right, text=cY, inner sep=1pt] {key};
+  \draw[ink, line width=0.7pt, ->] (0,0) -- (0.55,0.4) node[font=\tiny, above, inner sep=1pt] {handle};
+  \draw[cY, line width=0.5pt] (0.4,0) arc (0:36:0.4);
+  \node[font=\tiny, text=cY] at (0.55,0.17) {$\psi$};
+  \node[tag=cY] at (-0.55,0.0) {Y};
+\end{scope}
+\node[objlbl, anchor=north, text width=2.2cm] at (3.0,1.45) {handle within $20^\circ$\\of the key};
+% wrist F/T (F)
+\begin{scope}[shift={(2.85,0.12)}]
+  \draw[draw=muted, fill=white, line width=0.5pt] (-0.3,0.12) rectangle (0.3,0.32);
+  \draw[fixture] (-0.09,-0.3) rectangle (0.09,0.25);
+  \draw[cF, line width=0.9pt, ->] (0,0.55) -- (0,0.32);
+  \node[font=\tiny, text=cF, right] at (0.15,-0.15) {$\|f\|<15$\,N};
+  \node[tag=cF] at (-0.55,0.15) {F};
+\end{scope}
+\node[lbl, anchor=north west, text width=4.1cm, align=left] at (-0.25,-0.4)
+  {I: nut and tool in the peg frame, peg axis. Y: handle vs.\ key direction. F: wrist force/torque, seat depth.};
+\end{scope}
+
+% ================================================================== (d) why local inputs
+\begin{scope}[shift={(0,-4.65)}]
+\node[font=\footnotesize\bfseries, anchor=west] at (-0.3,2.75) {(d)};
+\node[font=\footnotesize, anchor=west] at (0.1,2.75) {why local inputs: what each network sees in an unseen pair (O + L)};
+\fill[panel, rounded corners=3pt] (-0.3,-0.55) rectangle (17.75,2.5);
+% observation glyph: [task | post | duct], with fill = nonzero
+\newcommand{\obsglyph}[4]{% #1 x, #2 y, #3 post on?, #4 duct on?
+  \fill[base!35] (#1,#2) rectangle ++(0.9,0.28);
+  \ifnum#3=1 \fill[cO!70] (#1+0.9,#2) rectangle ++(0.3,0.28); \else \fill[white] (#1+0.9,#2) rectangle ++(0.3,0.28); \fi
+  \ifnum#4=1 \fill[cL!70] (#1+1.2,#2) rectangle ++(0.3,0.28); \else \fill[white] (#1+1.2,#2) rectangle ++(0.3,0.28); \fi
+  \draw[muted, line width=0.4pt] (#1,#2) rectangle ++(1.5,0.28) (#1+0.9,#2) -- ++(0,0.28) (#1+1.2,#2) -- ++(0,0.28);}
+\node[font=\scriptsize, anchor=west] at (0,2.15) {training: singles only};
+\node[objlbl, anchor=west] at (0,1.75) {only O};  \obsglyph{0.9}{1.62}{1}{0}
+\node[objlbl, anchor=west] at (0,1.25) {only L};  \obsglyph{0.9}{1.12}{0}{1}
+\node[font=\scriptsize, anchor=west] at (0,0.62) {test: unseen pair};
+\node[objlbl, anchor=west] at (0,0.22) {O + L};   \obsglyph{0.9}{0.09}{1}{1}
+\node[objlbl, anchor=north west, text width=2.5cm] at (0.9,-0.05) {[task $|$ post $|$ duct] entries};
+
+% full-observation network
+\node[box=bad, fill=bad!6, text width=5.3cm, align=left, anchor=north west, font=\scriptsize] at (3.0,2.25)
+  {\textbf{full observation} (DP; factorized, full obs.)\\[2pt]
+   input in O + L: \raisebox{-1pt}{\tikz{\fill[base!35] (0,0) rectangle (0.9,0.2); \fill[cO!70] (0.9,0) rectangle (1.2,0.2);
+   \fill[cL!70] (1.2,0) rectangle (1.5,0.2); \draw[muted, line width=0.3pt] (0,0) rectangle (1.5,0.2);}}\\[2pt]
+   post \emph{and} duct entries nonzero together: a joint input never seen in training. The network (or each
+   of its experts) must extrapolate, so a sum no longer adds the single-constraint corrections.\\[2pt]
+   {\color{bad}unseen pairs: DP .08, factorized full obs.\ .05}};
+% local experts
+\node[box=good, fill=good!6, text width=7.6cm, align=left, anchor=north west, font=\scriptsize] at (9.0,2.25)
+  {\textbf{constraint-local} (\ours{})\\[2pt]
+   $\phi_{\mathrm{O}}(o)$ reads only the post and the tool, nut, peg relative to it: the same kind of input as in
+   ``only O''. $\phi_{\mathrm{L}}(o)$ reads only the duct. The base reads neither fixture. Each term of
+   $\eps_0+\eps_{\mathrm{O}}+\eps_{\mathrm{L}}$ is evaluated on an input from its own training distribution;
+   only the robot's \emph{state} is new (e.g.\ lifted over the duct while passing the post), not the input
+   format.\\[2pt]
+   {\color{good!80!black}unseen pairs: \ours{} .33 (12.1M; factorized, full obs.\ 12.6M)}};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

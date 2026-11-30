@@ -1,0 +1,168 @@
+{
+ "model": "dp_unet",
+ "split": "k0",
+ "seed": 0,
+ "n_params": 4656586,
+ "init": "results/rs/dp_unet_noY_s0.pt",
+ "train_only": null,
+ "train_combos": [
+  "Y"
+ ],
+ "train_time_s": 2632.153852701187,
+ "results": {
+  "-": {
+   "success": 0.041666666666666664,
+   "seated": 0.041666666666666664,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "O": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.041666666666666664,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "L": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "G": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.16666666666666666,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "I": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "Y": {
+   "success": 0.375,
+   "seated": 0.375,
+   "pass_contact": 1.0,
+   "pass_Y": 0.8333333333333334,
+   "pass_F": 1.0
+  },
+  "F": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 0.5
+  },
+  "OL": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.08333333333333333,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 1.0,
+   "pass_F": 0.875
+  },
+  "LG": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.0,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "LY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.041666666666666664,
+   "pass_Y": 0.125,
+   "pass_F": 1.0
+  },
+  "GI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.16666666666666666,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "GF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.375,
+   "pass_Y": 1.0,
+   "pass_F": 0.5
+  },
+  "IY": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 1.0,
+   "pass_Y": 0.625,
+   "pass_F": 1.0
+  },
+  "YF": {
+   "success": 0.20833333333333334,
+   "seated": 0.3333333333333333,
+   "pass_contact": 1.0,
+   "pass_Y": 0.7916666666666666,
+   "pass_F": 0.5833333333333334
+  },
+  "OG": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.08333333333333333,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "OY": {
+   "success": 0.0,
+   "seated": 0.08333333333333333,
+   "pass_contact": 0.041666666666666664,
+   "pass_Y": 0.20833333333333334,
+   "pass_F": 1.0
+  },
+  "LI": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.041666666666666664,
+   "pass_Y": 1.0,
+   "pass_F": 1.0
+  },
+  "LF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 0.041666666666666664,
+   "pass_Y": 1.0,
+   "pass_F": 0.9583333333333334
+  },
+  "GY": {
+   "success": 0.041666666666666664,
+   "seated": 0.041666666666666664,
+   "pass_contact": 0.375,
+   "pass_Y": 0.5416666666666666,
+   "pass_F": 1.0
+  },
+  "IF": {
+   "success": 0.0,
+   "seated": 0.0,
+   "pass_contact": 1.0,
+   "pass_Y": 1.0,
+   "pass_F": 0.125
+  }
+ }
+}

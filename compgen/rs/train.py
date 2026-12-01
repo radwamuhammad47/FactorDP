@@ -326,6 +326,8 @@ def main():
         idx = torch.randint(0, obs.shape[0], (a.batch,), device=device)
         o = proprio_noise(perceive(obs[idx].clone()))
         loss = ddpm.loss(model, act_n[idx], *model_inputs(norm, o))
+        if hasattr(model, "aux_loss"):          # SDP: MoE load-balancing loss of this forward pass
+            loss = loss + model.aux_loss
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(params, 1.0)

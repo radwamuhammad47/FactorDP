@@ -95,9 +95,30 @@ pip install -r requirements.txt
 Headless rendering uses EGL (`MUJOCO_GL=egl`). Policy training uses one GPU. Evaluation and all analysis
 scripts also run on the CPU (`CUDA_VISIBLE_DEVICES=`).
 
+## Data
+
+The datasets are attached to the [**Datasets v1** release](https://github.com/radwamuhammad47/FactorDP/releases/tag/datasets-v1).
+They are too large for git.
+
+| Archive | Size | Contents |
+|---|:-:|---|
+| `workcellassembly_demos.tar` | 820 MB | the paper's demonstrations: 400 per subset (no constraint, 6 singles, 15 pairs), with simulator states, 59-D observations, actions, scene seeds and the collection logs |
+| `workcellassembly_demos_jointspace_legacy.tar` | 200 MB | an earlier version with joint-space actions (superseded) |
+| `prototype_maniskill_demos.tar` | 590 MB | demonstrations of the ManiSkill prototype (`compgen/ms`) |
+| `prototype_planar_toy_demos.tar` | 11 MB | demonstrations of the planar toy (`compgen/run.py`) |
+
+```bash
+gh release download datasets-v1 -R radwamuhammad47/FactorDP -p 'workcellassembly_demos.tar'
+tar -xf workcellassembly_demos.tar -C data/        # -> data/rs/*.npz
+```
+
+The camera images used by the SmolVLA baseline are not included, because they are rendered from the stored
+states (`python -m compgen.rs.vla_data`).
+
 ## Reproducing the results
 
-**1. Demonstrations.** 400 scripted demonstrations per training subset, about 1 GB in `data/rs/`:
+**1. Demonstrations.** Download them (see [Data](#data)) or collect them again. Collecting gives 400
+scripted demonstrations per training subset, about 1 GB in `data/rs/`:
 
 ```bash
 MUJOCO_GL=egl python -m compgen.rs.collect --combos "" O L G I Y F --n 400 --procs 14             # F_k0
@@ -150,8 +171,7 @@ python -m compgen.rs.video_policy rollout --workers 8                 # CPU
 MUJOCO_GL=egl python -m compgen.rs.video_policy render                # project-page videos
 ```
 
-Trained checkpoints and the demonstration data are not stored in git. They will be released with the final
-version of the paper.
+Trained checkpoints are not included yet; they will be released with the final version of the paper.
 
 ## Project page
 

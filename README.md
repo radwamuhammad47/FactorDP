@@ -41,6 +41,7 @@ a narrow gap (G), a tilted peg (I), a keyed seat (Y) and a force limit (F).
 | Diffusion Policy | .34 | .08 | .02 | .23 |
 | DP + constraint-local features | .39 | .05 | .01 | .12 |
 | DP, composed at inference time | .34 | .10 | .04 | – |
+| Sparse Diffusion Policy | .55 | .11 | .02 | .19 |
 | **FactorDP (ours)** | **.66** | **.33** | **.11** | **.51** |
 
 Success rates are the mean over 3 training seeds, each at its final checkpoint. Triples come from a frozen
@@ -54,6 +55,22 @@ test set of expert-verified scenes. Further findings:
   old skills to 0%.
 - **Open problems.** Composition fails for the post with the gap (3%) and beyond three constraints, for every
   policy tested. See the [Stage 2 plan](https://radwamuhammad47.github.io/FactorDP/#stage2).
+
+## Comparison videos
+
+FactorDP, Diffusion Policy and Sparse Diffusion Policy, all trained on single constraints only (𝓕<sub>k0</sub>, seed 0), on the same unseen scene and with the same sampling seed. Click a frame to play the clip. Each clip shows one scene, so it illustrates behaviour; the success rates are in the table above.
+
+| Unseen combination | FactorDP (ours) · Diffusion Policy · Sparse Diffusion Policy |
+|---|---|
+| post + duct | <a href="docs/static/videos/cmp_sdp_OL.mp4"><img src="docs/static/videos/cmp_sdp_OL.jpg" width="640" alt="post + duct"></a> |
+| duct + gap | <a href="docs/static/videos/cmp_sdp_LG.mp4"><img src="docs/static/videos/cmp_sdp_LG.jpg" width="640" alt="duct + gap"></a> |
+| duct + keyed seat | <a href="docs/static/videos/cmp_sdp_LY.mp4"><img src="docs/static/videos/cmp_sdp_LY.jpg" width="640" alt="duct + keyed seat"></a> |
+| gap + force limit | <a href="docs/static/videos/cmp_sdp_GF.mp4"><img src="docs/static/videos/cmp_sdp_GF.jpg" width="640" alt="gap + force limit"></a> |
+| post + duct + force limit | <a href="docs/static/videos/cmp_sdp_OLF.mp4"><img src="docs/static/videos/cmp_sdp_OLF.jpg" width="640" alt="post + duct + force limit"></a> |
+| duct + gap + force limit | <a href="docs/static/videos/cmp_sdp_LGF.mp4"><img src="docs/static/videos/cmp_sdp_LGF.jpg" width="640" alt="duct + gap + force limit"></a> |
+| post + duct + keyed seat | <a href="docs/static/videos/cmp_sdp_OLY.mp4"><img src="docs/static/videos/cmp_sdp_OLY.jpg" width="640" alt="post + duct + keyed seat"></a> |
+
+Each scene is the first evaluation scene in which FactorDP succeeds; the two baselines are then run on that scene.
 
 ## Repository layout
 

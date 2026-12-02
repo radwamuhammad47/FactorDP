@@ -219,27 +219,26 @@
 
       <!-- ------------------------------------------------------------ results -->
       <h2 id="results">Unseen combinations</h2>
-      <p>Both policies below were trained on the no-constraint task and the six single constraints only, so
-        every combination shown is new to them. Each clip pair runs on the same scene with the same sampling
-        seed.</p>
+      <p>The three policies below were trained on the no-constraint task and the six single constraints only, so
+        every combination shown is new to them. The three clips in each row run on the same scene.</p>
 
-      <div class="demo" data-gallery>
-        <div class="demo__label"><span class="demo__task" data-gallery-title>Post + duct</span><span class="demo__meta">FactorDP (left) vs. Diffusion Policy (right) · 2×</span></div>
+      <div class="demo media-frame--wide" data-gallery>
+        <div class="demo__label"><span class="demo__task" data-gallery-title>Post + duct</span><span class="demo__meta">FactorDP (left) · Sparse Diffusion Policy (middle) · Diffusion Policy (right) · 2×</span></div>
         <div class="video-player">
-          <video src="static/videos/cmp_OL.mp4" poster="static/videos/cmp_OL.jpg" muted loop playsinline preload="metadata"></video>
+          <video src="static/videos/cmp3_OL.mp4" poster="static/videos/cmp3_OL.jpg" muted loop playsinline preload="metadata"></video>
         </div>
         <div class="demo__gallery demo__gallery--7">
-          <button class="demo__thumb" data-active="true" data-src="static/videos/cmp_OL.mp4" data-poster="static/videos/cmp_OL.jpg" data-title="Post + duct"><img src="static/videos/cmp_OL.jpg" alt="" loading="lazy"><span>O+L</span></button>
-          <button class="demo__thumb" data-src="static/videos/cmp_LG.mp4" data-poster="static/videos/cmp_LG.jpg" data-title="Duct + gap"><img src="static/videos/cmp_LG.jpg" alt="" loading="lazy"><span>L+G</span></button>
-          <button class="demo__thumb" data-src="static/videos/cmp_LY.mp4" data-poster="static/videos/cmp_LY.jpg" data-title="Duct + keyed seat"><img src="static/videos/cmp_LY.jpg" alt="" loading="lazy"><span>L+Y</span></button>
-          <button class="demo__thumb" data-src="static/videos/cmp_GF.mp4" data-poster="static/videos/cmp_GF.jpg" data-title="Gap + force limit"><img src="static/videos/cmp_GF.jpg" alt="" loading="lazy"><span>G+F</span></button>
-          <button class="demo__thumb" data-src="static/videos/cmp_OLF.mp4" data-poster="static/videos/cmp_OLF.jpg" data-title="Post + duct + force limit"><img src="static/videos/cmp_OLF.jpg" alt="" loading="lazy"><span>O+L+F</span></button>
-          <button class="demo__thumb" data-src="static/videos/cmp_LGF.mp4" data-poster="static/videos/cmp_LGF.jpg" data-title="Duct + gap + force limit"><img src="static/videos/cmp_LGF.jpg" alt="" loading="lazy"><span>L+G+F</span></button>
-          <button class="demo__thumb" data-src="static/videos/cmp_OLY.mp4" data-poster="static/videos/cmp_OLY.jpg" data-title="Post + duct + keyed seat"><img src="static/videos/cmp_OLY.jpg" alt="" loading="lazy"><span>O+L+Y</span></button>
+          <button class="demo__thumb" data-active="true" data-src="static/videos/cmp3_OL.mp4" data-poster="static/videos/cmp3_OL.jpg" data-title="Post + duct"><img src="static/videos/cmp_OL.jpg" alt="" loading="lazy"><span>O+L</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp3_LG.mp4" data-poster="static/videos/cmp3_LG.jpg" data-title="Duct + gap"><img src="static/videos/cmp_LG.jpg" alt="" loading="lazy"><span>L+G</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp3_LY.mp4" data-poster="static/videos/cmp3_LY.jpg" data-title="Duct + keyed seat"><img src="static/videos/cmp_LY.jpg" alt="" loading="lazy"><span>L+Y</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp3_GF.mp4" data-poster="static/videos/cmp3_GF.jpg" data-title="Gap + force limit"><img src="static/videos/cmp_GF.jpg" alt="" loading="lazy"><span>G+F</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp3_OLF.mp4" data-poster="static/videos/cmp3_OLF.jpg" data-title="Post + duct + force limit"><img src="static/videos/cmp_OLF.jpg" alt="" loading="lazy"><span>O+L+F</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp3_LGF.mp4" data-poster="static/videos/cmp3_LGF.jpg" data-title="Duct + gap + force limit"><img src="static/videos/cmp_LGF.jpg" alt="" loading="lazy"><span>L+G+F</span></button>
+          <button class="demo__thumb" data-src="static/videos/cmp3_OLY.mp4" data-poster="static/videos/cmp3_OLY.jpg" data-title="Post + duct + keyed seat"><img src="static/videos/cmp_OLY.jpg" alt="" loading="lazy"><span>O+L+Y</span></button>
         </div>
         <p class="demo__note">How the clips were chosen: for each combination, the first evaluation scene in which
-          FactorDP succeeds (development scenes for pairs, frozen test scenes for triples). Diffusion Policy then runs
-          on that same scene. The clips illustrate behaviour; the success rates over all scenes are in the
+          FactorDP succeeds (development scenes for pairs, frozen test scenes for triples). Sparse Diffusion
+          Policy (SDP) and Diffusion Policy then run on that same scene. The clips illustrate behaviour; the success rates over all scenes are in the
           table below.</p>
       </div>
 
@@ -250,6 +249,7 @@
             <tr class="group"><td colspan="7">Trained on singles only (𝓕<sub>k0</sub>)</td></tr>
             <tr><td>Diffusion Policy</td><td>.34<span class="pm">±.03</span></td><td>.08<span class="pm">±.01</span></td><td>.02<span class="pm">±.00</span></td><td>.04<span class="pm">±.01</span></td><td>.00<span class="pm">±.00</span></td><td>.23 / .06</td></tr>
             <tr><td>DP + local features</td><td>.39<span class="pm">±.02</span></td><td>.05<span class="pm">±.00</span></td><td>.01<span class="pm">±.01</span></td><td>.02<span class="pm">±.01</span></td><td>.00<span class="pm">±.00</span></td><td>.12 / .02</td></tr>
+            <tr><td>Sparse Diffusion Policy</td><td>.55<span class="pm">±.10</span></td><td>.11<span class="pm">±.05</span></td><td>.02<span class="pm">±.01</span></td><td>.04<span class="pm">±.01</span></td><td>.00<span class="pm">±.00</span></td><td>.19 / .03</td></tr>
             <tr><td>SmolVLA (sanity check)</td><td>.03</td><td>.00</td><td>.00</td><td>.00</td><td>.00</td><td>–</td></tr>
             <tr class="ours"><td>FactorDP</td><td>.66<span class="pm">±.03</span></td><td>.33<span class="pm">±.01</span></td><td>.11<span class="pm">±.01</span></td><td>.22<span class="pm">±.01</span></td><td>.01<span class="pm">±.00</span></td><td>.51 / .17</td></tr>
             <tr class="group"><td colspan="7">Plus nine training pairs (𝓕<sub>k9</sub>)</td></tr>

@@ -14,7 +14,7 @@ from .rules import SHORT
 from .train import DEV_PAIRS, RESULTS, TRAIN_PAIRS
 
 SINGLES = list(SHORT)
-MODELS = ["factorized_unet", "dp_unet", "dp_unet_local", "smolvla"]
+MODELS = ["factorized_unet", "dp_unet", "dp_unet_local", "sdp", "dpt_dense", "smolvla"]
 SEEDS = (0, 1, 2)
 
 

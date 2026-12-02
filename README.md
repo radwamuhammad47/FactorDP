@@ -139,8 +139,14 @@ python -m compgen.rs.train --model factorized_unet --split k0 --seed 0 --steps 2
 python -m compgen.rs.train --model dp_unet         --split k0 --seed 0 --steps 200000   # Diffusion Policy
 python -m compgen.rs.train --model dp_unet_local   --split k0 --seed 0 --steps 200000   # DP + features
 python -m compgen.rs.train --model dp_unet_large   --split k0 --seed 0 --steps 200000   # DP, 11.4M
+python -m compgen.rs.train --model sdp             --split k0 --seed 0 --steps 200000   # Sparse Diffusion Policy, 12.9M
+python -m compgen.rs.train --model dpt_dense       --split k0 --seed 0 --steps 200000   # its dense transformer backbone
 # --split k9 adds the nine training pairs
 ```
+
+SDP (`compgen/rs/sdp.py`) is a transformer Diffusion Policy with top-2-of-8 mixture-of-experts feed-forward
+layers. It has one router for the task and one per constraint; the active constraints' router logits are
+added, so an unseen combination is handled by routing to shared experts, where FactorDP sums expert outputs.
 
 **4. Frozen test set and the composition baseline.**
 

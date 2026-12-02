@@ -8,6 +8,7 @@ Two phases, so that the policies run on the CPU and only the replay touches the 
 
   CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 python -m compgen.rs.video_policy rollout --workers 8
   MUJOCO_GL=egl python -m compgen.rs.video_policy render --out docs/static/videos
+  MUJOCO_GL=egl python -m compgen.rs.video_policy sdp --out results/rs/videos_sdp   # SDP on the same scenes
 
 Episodes are chosen as follows (also stated on the page): for each showcase combination, the first
 evaluation scene (development scenes for pairs, frozen test scenes for triples) in which FactorDP
@@ -33,6 +34,11 @@ FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 NAMES = {"O": "post", "L": "duct", "G": "gap", "I": "tilted peg", "Y": "keyed seat", "F": "force limit"}
 VIEW = dict(lookat=(-0.08, 0.0, 0.92), distance=1.18, azimuth=235.0, elevation=-30.0)
 
+SDP = "sdp_k0_s0"                # Sparse Diffusion Policy baseline (third column in cmp_sdp_*.mp4)
+# scene seeds of the published cmp_<combo>.mp4 clips (recovered by matching their first frame), so SDP clips
+# can be made on the same scenes without the FactorDP / DP rollouts:  python -m compgen.rs.video_policy sdp
+CMP_SCENES = {"OL": 7007001, "LG": 7010000, "LY": 7011000, "GF": 7013000,
+              "OLF": 9300000, "LGF": 10200003, "OLY": 9200001}
 PAIRS = ["OL", "LG", "LY", "GF"]
 TRIPLES = ["OLF", "LGF", "OLY"]
 
@@ -204,6 +210,13 @@ def do_rollouts(workers, screen):
             continue
         save(f"cmp_{combo}_factordp", fdp, *ep, r)
         save(f"cmp_{combo}_dp", dp, *ep, rollout(sims, dp, [ep])[0])
+    # SDP on the same scenes and sampling seed as the FactorDP / DP comparison above
+    for combo in PAIRS + TRIPLES:
+        if done(f"cmp_{combo}_sdp") or not done(f"cmp_{combo}_factordp"):
+            continue
+        m = json.loads(str(np.load(os.path.join(ROLL, f"cmp_{combo}_factordp.npz"))["meta"]))
+        ep = (m["combo"], m["seed"])
+        save(f"cmp_{combo}_sdp", SDP, *ep, rollout(sims, SDP, [ep])[0])
     # which experts are summed, on the post + duct scene shown above
     if not done("experts_OL_OL"):
         m = json.loads(str(np.load(os.path.join(ROLL, "cmp_OL_factordp.npz"))["meta"]))
@@ -231,6 +244,30 @@ def do_rollouts(workers, screen):
         if r is not None:
             save(f"fail_{combo}", fdp, *ep, r)
     sims.close()
+
+
+def do_sdp(workers, out):
+    """SDP alone on the scenes of the published comparison clips: rollout, then render sdp_<combo>.mp4.
+    Each clip is at least as long as the published cmp_<combo>.mp4, so the two can be put side by side."""
+    sims = Sims(1)                    # one episode per batch: the same sampling noise as the DP column
+    for combo, seed in CMP_SCENES.items():
+        if not os.path.exists(os.path.join(ROLL, f"cmp_{combo}_sdp.npz")):
+            save(f"cmp_{combo}_sdp", SDP, combo, seed, rollout(sims, SDP, [(combo, seed)])[0])
+    sims.close()
+    from .expert import make_env
+    env = make_env(has_offscreen_renderer=True)
+    for combo in CMP_SCENES:
+        _, m = load_roll(f"cmp_{combo}_sdp")
+        pub = os.path.join(ROOT, "docs", "static", "videos", f"cmp_{combo}.mp4")
+        n_pub = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets",
+                                    "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", pub],
+                                   capture_output=True, text=True).stdout.strip() or 0) * 2
+        n = max(n_pub, trim_len(m, n_max=T_VIDEO))
+        kind = "unseen pair" if len(combo) == 2 else "unseen triple"
+        c, _ = clip(env, f"cmp_{combo}_sdp", "Sparse Diffusion Policy", f"{label(combo)} · {kind}", 640, 480, n)
+        encode(c, os.path.join(out, f"sdp_{combo}.mp4"))
+        print(f"sdp_{combo}.mp4: success={m['success']} frames={len(c)} (published clip {n_pub // 2})",
+              flush=True)
 
 
 # ------------------------------------------------------------------ phase 2: render (EGL)
@@ -378,6 +415,16 @@ def do_render(out, only=None):
     W, H = 640, 480
     want = lambda k: only is None or k in only
     have = lambda n: os.path.exists(os.path.join(ROLL, n + ".npz"))
+    # FactorDP vs SDP vs DP, same scene and sampling seed
+    for combo in PAIRS + TRIPLES:
+        if not (want("cmp_sdp") and have(f"cmp_{combo}_sdp")):
+            continue
+        names = [f"cmp_{combo}_factordp", f"cmp_{combo}_sdp", f"cmp_{combo}_dp"]
+        n = trim_len(*[load_roll(nm)[1] for nm in names], n_max=T_VIDEO)
+        kind = "unseen pair" if len(combo) == 2 else "unseen triple"
+        cols = [clip(env, nm, t, f"{label(combo)} · {kind}", W, H, n)[0]
+                for nm, t in zip(names, ["FactorDP (ours)", "Sparse Diffusion Policy", "Diffusion Policy"])]
+        encode(side_by_side(*cols), os.path.join(out, f"cmp_sdp_{combo}.mp4"))
     # comparisons
     for combo in PAIRS + TRIPLES:
         if not (want("cmp") and have(f"cmp_{combo}_dp")):
@@ -444,7 +491,7 @@ def do_render(out, only=None):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("phase", choices=["rollout", "render"])
+    p.add_argument("phase", choices=["rollout", "render", "sdp"])
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--screen", type=int, default=16, help="scenes tried per combination to find a success")
     p.add_argument("--out", default=os.path.join(ROOT, "docs", "static", "videos"))
@@ -454,6 +501,8 @@ def main():
         import torch
         torch.set_num_threads(4)
         do_rollouts(a.workers, a.screen)
+    elif a.phase == "sdp":
+        do_sdp(a.workers, a.out)
     else:
         do_render(a.out, a.only)
 

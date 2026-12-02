@@ -229,6 +229,9 @@ class FactorizedGlobal(nn.Module):
 
 
 def build_model(name, adim, horizon):
+    if name in ("sdp", "dpt_dense"):    # Sparse Diffusion Policy baseline and its dense backbone (sdp.py)
+        from .sdp import build_sdp
+        return build_sdp(name, adim, horizon)
     if name == "factorized_global":
         return FactorizedGlobal(adim, horizon)
     if name == "factorized_local":
@@ -248,4 +251,4 @@ def build_model(name, adim, horizon):
     raise ValueError(name)
 
 
-MODELS = ["dp_unet_local", "factorized_unet", "factorized_global", "dp_unet_large", "factorized_local", "mono_local_tf", "mono_tf", "dp_unet"]
+MODELS = ["dp_unet_local", "factorized_unet", "factorized_global", "dp_unet_large", "factorized_local", "mono_local_tf", "mono_tf", "dp_unet", "sdp", "dpt_dense"]

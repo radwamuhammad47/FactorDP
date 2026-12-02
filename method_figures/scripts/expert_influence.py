@@ -103,30 +103,31 @@ def plot():
     import matplotlib.pyplot as plt
     setup()
     eps = json.load(open(os.path.join(DATA, "influence_OL.json")))
-    fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.85), gridspec_kw=dict(width_ratios=[1.35, 1, 1], wspace=0.3))
+    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.0), gridspec_kw=dict(width_ratios=[1.35, 1, 1], wspace=0.3))
     # (a) one successful episode over time
     ex = next(e for e in eps if e["success"] and e["scene"] == 7000004) if any(
         e["success"] and e["scene"] == 7000004 for e in eps) else next(e for e in eps if e["success"])
     t = np.arange(len(ex["infl_O"])) * 8 / 20.0
     tool = np.array(ex["tool"])
     ax = axes[0]
-    ax.plot(t, ex["infl_O"], color=COL["O"], lw=1.4, label=r"$\epsilon_{\rm O}$ (post)")
-    ax.plot(t, ex["infl_L"], color=COL["L"], lw=1.4, label=r"$\epsilon_{\rm L}$ (duct)")
+    ax.plot(t, ex["infl_O"], color=COL["O"], lw=1.4, label="expert O (post)")
+    ax.plot(t, ex["infl_L"], color=COL["L"], lw=1.4, label="expert L (duct)")
     # mark when the tool passes the post and the duct (along the cell, y)
     for key, col in (("post", COL["O"]), ("duct", COL["L"])):
         yf = ex[key][1] if key == "post" else ex[key][0]
         i = int(np.argmin(np.abs(tool[:, 1] - yf) + 10 * (np.arange(len(tool)) < 3)))
         ax.axvline(t[i], color=col, lw=0.7, ls=(0, (2, 2)))
     ax.set_xlabel("time (s)")
-    ax.set_ylabel("plan shift without the expert (cm)")
+    ax.set_ylabel("plan shift w/o expert (cm)")
     ax.set_title(f"(a) one rollout (scene {ex['scene']}, success)", loc="left")
     ax.legend(loc="upper right")
-    ax.text(0.02, 0.97, "dashed: tool passes the fixture", transform=ax.transAxes, fontsize=5.5, color=MUTED, va="top")
+    ax.text(0.97, 0.45, "dashed: the tool\npasses the fixture", transform=ax.transAxes, fontsize=7, color=MUTED,
+            va="top", ha="right")
     ax.grid(axis="y", color=GRID, lw=0.5)
     # (b, c) influence against the tool's distance (along the cell) to each fixture, all episodes
     bins = np.linspace(-30, 30, 25)
     for ax, ref, title in ((axes[1], "post", "(b) relative to the post"), (axes[2], "duct", "(c) relative to the duct")):
-        for key, col, ls, lab in (("infl_O", COL["O"], "-", r"$\epsilon_{\rm O}$"), ("infl_L", COL["L"], "-", r"$\epsilon_{\rm L}$")):
+        for key, col, ls, lab in (("infl_O", COL["O"], "-", "expert O"), ("infl_L", COL["L"], "-", "expert L")):
             d, v = [], []
             for e in eps:
                 tl = np.array(e["tool"])
@@ -147,7 +148,7 @@ def plot():
         ax.grid(axis="y", color=GRID, lw=0.5)
         ax.legend(loc="upper right")
     n_ok = sum(e["success"] for e in eps)
-    axes[1].text(0.02, 0.97, f"{len(eps)} rollouts\nmedian, IQR", transform=axes[1].transAxes, fontsize=5.5,
+    axes[1].text(0.02, 0.97, f"{len(eps)} rollouts\nmedian, IQR", transform=axes[1].transAxes, fontsize=7,
                  color=MUTED, va="top")
     save(fig, "fig7_expert_influence")
     print("episodes", len(eps), "successes", n_ok)

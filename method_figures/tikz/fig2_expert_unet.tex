@@ -11,7 +11,7 @@
 \newcommand{\tens}[6]{% #1 name, #2 x-centre, #3 y-top, #4 width, #5 height, #6 label
   \node[draw=base, fill=base!18, line width=0.6pt, minimum width=#4cm, minimum height=#5cm, inner sep=0pt,
         anchor=center] (#1) at (#2,#3) {};
-  \node[font=\tiny, text=ink, anchor=north] at (#1.south) {#6};}
+  \node[font=\figsmall, text=ink, anchor=north] at (#1.south) {#6};}
 \node[font=\footnotesize\bfseries, anchor=west] at (-0.6,4.05) {(a)};
 \node[font=\footnotesize, anchor=west] at (-0.2,4.05) {temporal UNet over the chunk \ (channels $\times$ time steps)};
 
@@ -26,7 +26,7 @@
 \node[font=\scriptsize, anchor=south] at (in.north) {$\act^k$};
 \node[font=\scriptsize, anchor=south] at (out.north) {$\hat\eps_i$};
 
-\tikzset{op/.style={font=\tiny, text=muted, align=center}}
+\tikzset{op/.style={font=\figsmall, text=muted, align=center}}
 \draw[arr] (in.east) -- node[op, above] {R, R} (d1.west);
 \draw[arr] (d1.east) -- node[op, above] {$\downarrow$2\\R, R} (d2.west);
 \draw[arr] (d2.east) -- node[op, above] {$\downarrow$2\\R, R} (d3.west);
@@ -62,7 +62,7 @@
 \draw[arr] (x) -- (c1); \draw[arr] (c1) -- (g1); \draw[arr] (g1) -- (film); \draw[arr] (film) -- (c2);
 \draw[arr] (c2) -- (g2); \draw[arr] (g2) -- (add); \draw[arr] (add) -- (y);
 \draw[arr] (x.west) -- ++(-0.3,0) |- node[op, pos=0.4, left] {1$\times$1 conv\\if $C_{\text{in}}\!\neq\! C$} (add.west);
-\node[font=\tiny, text=muted, anchor=north west] at ($(film.south east)+(0,0.05)$) {$\gamma\odot h+\beta$};
+\node[font=\figsmall, text=muted, anchor=north west] at ($(film.south east)+(0,0.05)$) {$\gamma\odot h+\beta$};
 
 % conditioning path: c = [e(k); phi_i(o)] -> (gamma, beta)
 \node[box=ink, fill=white, font=\scriptsize, text width=1.8cm] (k) at (3.0,3.3) {step $k$: sinusoid\\(64), MLP $\to$ 128};

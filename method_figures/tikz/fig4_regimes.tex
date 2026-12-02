@@ -9,8 +9,8 @@
 \def\cw{0.42} \def\ch{0.36}
 % column headers: base + six experts
 \newcommand{\heads}{%
-  \node[font=\tiny, text=muted] at (0.5*\cw,0.32) {$\eps_0$};
-  \foreach \r/\c [count=\j] in {O/cO,L/cL,G/cG,I/cI,Y/cY,F/cF}{\node[tag=\c, minimum size=3.2mm, font=\tiny\bfseries] at (\j*\cw+0.5*\cw,0.3) {\r};}}
+  \node[font=\figsmall, text=muted] at (0.5*\cw,0.32) {$\eps_0$};
+  \foreach \r/\c [count=\j] in {O/cO,L/cL,G/cG,I/cI,Y/cY,F/cF}{\node[tag=\c, minimum size=3.2mm, font=\figsmall\bfseries] at (\j*\cw+0.5*\cw,0.3) {\r};}}
 % one row: #1 row index, #2 label, #3 list of active columns (0 = base, 1..6), #4 colour mode
 \newcommand{\row}[3]{%
   \node[font=\scriptsize, anchor=east] at (-0.08,-#1*\ch-0.5*\ch) {#2};

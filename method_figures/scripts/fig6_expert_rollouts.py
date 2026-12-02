@@ -63,7 +63,7 @@ def main():
             top.plot(u(t[:, 1]), t[:, 0], color=col, alpha=a, lw=lw, zorder=3)
             side.plot(u(t[:, 1]), (t[:, 2] - TZ) * 100, color=col, alpha=a, lw=lw, zorder=3)
         n_ok = sum(e["eval"]["success"] for e in eps)
-        top.set_title(f"({'abcd'[j]}) {eq}" + f"   {n_ok}/{len(eps)}", loc="left")
+        top.set_title(f"({'abcd'[j]}) {name}" + f"\\quad {n_ok}/{len(eps)}", loc="left")
         for ax in (top, side):
             ax.set_xlim(-0.33, 0.33)
             ax.set_xticks([])
@@ -76,16 +76,16 @@ def main():
         if j == 0:
             side.set_ylabel("tool height (cm)")
             side.set_yticks([0, 10, 20])
-            top.text(u(post[1]), post[0] + 0.045, "post", ha="center", fontsize=6, color=MUTED)
-            top.text(u(duct[0]) + 0.035, -0.215, "duct", ha="left", fontsize=6, color=COL["L"])
-            top.text(u(nut0[1]), nut0[0] - 0.05, "nut", ha="center", fontsize=6, color=MUTED)
-            top.text(u(peg[1]), peg[0] + 0.035, "peg", ha="center", fontsize=6, color=MUTED)
-            side.text(-0.32, Z_CEIL * 100 + 0.6, "gantry limit", fontsize=5.5, color=COL["bad"])
+            top.text(u(post[1]), post[0] + 0.045, "post", ha="center", fontsize=7, color=MUTED)
+            top.text(u(duct[0]) + 0.035, -0.215, "duct", ha="left", fontsize=7, color=COL["L"])
+            top.text(u(nut0[1]), nut0[0] - 0.05, "nut", ha="center", fontsize=7, color=MUTED)
+            top.text(u(peg[1]), peg[0] + 0.035, "peg", ha="center", fontsize=7, color=MUTED)
+            side.text(-0.32, Z_CEIL * 100 + 0.6, "gantry limit", fontsize=7, color=COL["bad"])
             top.set_ylabel("top view")
         else:
             side.set_yticklabels([])
             side.set_yticks([0, 10, 20])
-        side.set_xlabel("along the cell $\\rightarrow$", fontsize=6)
+        side.set_xlabel("nut to peg")
 
     # (e) outcomes over scenes
     ax = fig.add_subplot(gs[:, 4])
@@ -98,28 +98,28 @@ def main():
         for k, lab, col in cats:
             w = c[k] / n
             ax.barh(i, w, left=left, color=col, height=0.62, edgecolor="white", lw=1)
-            if w >= 0.1:
-                ax.text(left + w / 2, i, f"{w:.0%}", ha="center", va="center", fontsize=6,
+            if w >= 0.15:          # narrower segments: no room for a 7 pt label
+                ax.text(left + w / 2, i, f"{100 * w:.0f}\\%", ha="center", va="center", fontsize=7,
                         color="white" if k in ("success", "post") else INK)
             left += w
     ax.set_yticks(range(4))
-    ax.set_yticklabels([eq for _, _, eq in CONDS])
+    ax.set_yticklabels([name for _, name, _ in CONDS])
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
     ax.set_xticks([0, 0.5, 1])
-    ax.set_xticklabels(["0", "50%", "100%"])
+    ax.set_xticklabels(["0", "50\\%", "100\\%"])
     ax.yaxis.tick_right()
     ax.spines["left"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.tick_params(axis="y", length=0)
     n_sc = len({e["scene"] for e in stats})
-    ax.set_title(f"(e) {n_sc} scenes $\\times$ 2 seeds", loc="left")
+    ax.set_title(f"(e) {n_sc} scenes \\texttimes{{}} 2 seeds", loc="left")
     handles = [plt.Rectangle((0, 0), 1, 1, color=col) for _, _, col in cats]
     ax.legend(handles, [lab for _, lab, _ in cats], loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2,
-              fontsize=5.5, handlelength=1, columnspacing=0.6)
+              fontsize=7, handlelength=1, columnspacing=0.6)
     lines = [plt.Line2D([], [], color=INK, lw=0.9), plt.Line2D([], [], color=COL["bad"], lw=0.7, alpha=0.6)]
     fig.legend(lines, ["successful rollout", "failed rollout (6 sampling seeds per panel; title: successes)"], loc="lower left", bbox_to_anchor=(0.12, -0.06),
-               ncol=2, fontsize=6)
+               ncol=2, fontsize=7)
     save(fig, "fig6_expert_rollouts")
 
 

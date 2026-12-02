@@ -7,7 +7,7 @@
 \input{figstyle}
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\tikzset{vec/.style={->, line width=0.7pt, draw=#1}, objlbl/.style={font=\tiny, text=muted},
+\tikzset{vec/.style={->, line width=0.7pt, draw=#1}, objlbl/.style={font=\figsmall, text=muted},
          fixture/.style={fill=rule!70, draw=muted, line width=0.4pt}}
 
 % ================================================================== (a) top view
@@ -29,22 +29,22 @@
 % post O
 \coordinate (post) at (2.75,1.22);
 \draw[fixture] (post) circle (0.2);
-\draw[cO, line width=0.6pt, ->] (post) -- ++(0.45,0) node[font=\tiny, right, inner sep=1pt] {$x$};
-\draw[cO, line width=0.6pt, ->] (post) -- ++(0,0.45) node[font=\tiny, above, inner sep=1pt] {$y$};
+\draw[cO, line width=0.6pt, ->] (post) -- ++(0.45,0) node[font=\figsmall, right, inner sep=1pt] {$x$};
+\draw[cO, line width=0.6pt, ->] (post) -- ++(0,0.45) node[font=\figsmall, above, inner sep=1pt] {$y$};
 \node[tag=cO] at ($(post)+(-0.15,-0.65)$) {O};
 \draw[vec=cO, dash pattern=on 1.5pt off 1pt] (post) -- (tool);
 \draw[vec=cO, dash pattern=on 1.5pt off 1pt] (post) -- (nut);
 % duct L (spans the cell along x -> vertical band here)
 \coordinate (duct) at (4.45,1.2);
 \fill[cL!25, draw=cL, line width=0.4pt] (4.3,-0.25) rectangle (4.6,2.7);
-\draw[cL, line width=0.6pt, ->] (4.45,0.1) -- ++(0.5,0) node[font=\tiny, right, inner sep=1pt] {$n$};
+\draw[cL, line width=0.6pt, ->] (4.45,0.1) -- ++(0.5,0) node[font=\figsmall, right, inner sep=1pt] {$n$};
 \node[tag=cL] at (4.45,-0.0) {L};
-\draw[vec=cL, dash pattern=on 1.5pt off 1pt] (4.45,1.7) -- (tool |- 0,1.7) node[pos=0.35, below, font=\tiny, text=cL, inner sep=1.5pt] {$d$};
+\draw[vec=cL, dash pattern=on 1.5pt off 1pt] (4.45,1.7) -- (tool |- 0,1.7) node[pos=0.35, below, font=\figsmall, text=cL, inner sep=1.5pt] {$d$};
 % gap G (two racks)
 \coordinate (gap) at (6.1,1.25);
 \draw[fixture] (5.95,1.95) rectangle (6.25,2.7);
 \draw[fixture] (5.95,-0.25) rectangle (6.25,0.55);
-\draw[cG, line width=0.6pt, <->] (6.4,0.55) -- (6.4,1.95) node[pos=0.85, right, font=\tiny, text=cG, inner sep=1pt] {$w$};
+\draw[cG, line width=0.6pt, <->] (6.4,0.55) -- (6.4,1.95) node[pos=0.85, right, font=\figsmall, text=cG, inner sep=1pt] {$w$};
 \fill[cG] (gap) circle (0.04);
 \node[tag=cG] at (5.65,0.75) {G};
 \draw[vec=cG, dash pattern=on 1.5pt off 1pt] (gap) -- (peg);
@@ -60,7 +60,7 @@
 \node[font=\footnotesize, anchor=west] at (0.1,3.05) {side view: heights};
 \fill[panel, rounded corners=3pt] (-0.3,-0.35) rectangle (4.3,2.8);
 \draw[muted, line width=0.8pt] (-0.2,0) -- (4.2,0) node[objlbl, below left] {table};
-\draw[bad!70, line width=0.6pt, dash pattern=on 3pt off 2pt] (-0.2,2.45) -- (4.2,2.45) node[font=\tiny, text=bad!80, below left] {gantry: tool-height limit};
+\draw[bad!70, line width=0.6pt, dash pattern=on 3pt off 2pt] (-0.2,2.45) -- (4.2,2.45) node[font=\figsmall, text=bad!80, below left] {gantry: tool-height limit};
 \draw[fixture] (0.55,0) rectangle (0.95,2.1);                  % post, 21 cm
 \node[tag=cO] at (0.75,1.0) {O};
 \fill[cL!25, draw=cL, line width=0.4pt] (2.0,0) rectangle (2.4,1.2);  % duct, 12 cm
@@ -71,9 +71,9 @@
 \draw[ink, line width=0.6pt] ($(tz)+(-0.12,0.08)$) -- ++(0,-0.16) ($(tz)+(0.12,0.08)$) -- ++(0,-0.16) ($(tz)+(-0.12,0)$) -- ++(0.24,0);
 \draw[draw=muted, fill=white, line width=0.5pt] ($(tz)+(-0.16,-0.36)$) rectangle ++(0.32,0.2);
 \node[objlbl, right=0.15] at (tz) {tool, nut};
-\draw[cL, line width=0.6pt, <->] (2.6,1.2) -- (2.6,1.62) node[midway, left, font=\tiny, text=cL, inner sep=1pt] {$z-h$};
+\draw[cL, line width=0.6pt, <->] (2.6,1.2) -- (2.6,1.62) node[midway, left, font=\figsmall, text=cL, inner sep=1pt] {$z-h$};
 \draw[cL, line width=0.5pt] (2.4,1.2) -- (2.7,1.2);
-\draw[cO, line width=0.6pt, <->] (1.15,0) -- (1.15,1.85) node[midway, right, font=\tiny, text=cO, inner sep=1pt] {tool $z$};
+\draw[cO, line width=0.6pt, <->] (1.15,0) -- (1.15,1.85) node[midway, right, font=\figsmall, text=cO, inner sep=1pt] {tool $z$};
 \node[lbl, anchor=north west, text width=4.4cm, align=left] at (-0.25,-0.4)
   {The post and racks are taller than the gantry limit: they must be passed around, the duct can be passed over.};
 \end{scope}
@@ -86,31 +86,31 @@
 % tilted peg (I)
 \begin{scope}[shift={(0.9,0.1)}, rotate=-20]
   \draw[fixture] (-0.12,0) rectangle (0.12,1.25);
-  \draw[cI, line width=0.7pt, ->] (0,0) -- (0,2.0) node[font=\tiny, above, text=cI, inner sep=1pt] {$z_p$};
-  \draw[cI, line width=0.7pt, ->] (0,0) -- (0.55,0) node[font=\tiny, right, text=cI, inner sep=1pt] {$x_p$};
+  \draw[cI, line width=0.7pt, ->] (0,0) -- (0,1.8) node[font=\figsmall, above, text=cI, inner sep=1pt] {$z_p$};
+  \draw[cI, line width=0.7pt, ->] (0,0) -- (0.55,0) node[font=\figsmall, right, text=cI, inner sep=1pt] {$x_p$};
   \draw[draw=muted, fill=white, line width=0.5pt] (-0.3,1.45) rectangle (0.3,1.65);   % nut above, off-axis
 \end{scope}
 \draw[muted, line width=0.4pt] (0.2,0.1) -- (1.6,0.1);
 \node[tag=cI] at (0.25,0.55) {I};
-\node[objlbl, anchor=west, text width=1.6cm, align=left] at (0.05,2.35) {nut pose in the\\tilted-peg frame};
+\node[objlbl, anchor=west, text width=1.6cm, align=left] at (-0.2,2.45) {nut pose in the\\tilted-peg frame};
 % key direction vs handle (Y), seen along z_p
-\begin{scope}[shift={(2.85,1.85)}]
+\begin{scope}[shift={(2.55,1.85)}]
   \draw[draw=muted, fill=white, line width=0.5pt] (-0.3,-0.3) rectangle (0.3,0.3);
   \draw[fixture] (-0.09,-0.09) rectangle (0.09,0.09);
-  \draw[cY, line width=0.9pt, ->] (0,0) -- (0.75,0.0) node[font=\tiny, right, text=cY, inner sep=1pt] {key};
-  \draw[ink, line width=0.7pt, ->] (0,0) -- (0.55,0.4) node[font=\tiny, above, inner sep=1pt] {handle};
+  \draw[cY, line width=0.9pt, ->] (0,0) -- (0.65,0.0) node[font=\figsmall, right, text=cY, inner sep=1pt] {key};
+  \draw[ink, line width=0.7pt, ->] (0,0) -- (0.55,0.4) node[font=\figsmall, above, inner sep=1pt] {handle};
   \draw[cY, line width=0.5pt] (0.4,0) arc (0:36:0.4);
-  \node[font=\tiny, text=cY] at (0.55,0.17) {$\psi$};
+  \node[font=\figsmall, text=cY] at (0.55,0.17) {$\psi$};
   \node[tag=cY] at (-0.55,0.0) {Y};
 \end{scope}
-\node[objlbl, anchor=north, text width=2.2cm] at (3.0,1.45) {handle within $20^\circ$\\of the key};
+\node[objlbl, anchor=north, text width=2.2cm] at (2.85,1.45) {handle within $20^\circ$\\of the key};
 % wrist F/T (F)
-\begin{scope}[shift={(2.85,0.12)}]
+\begin{scope}[shift={(2.3,0.12)}]
   \draw[draw=muted, fill=white, line width=0.5pt] (-0.3,0.12) rectangle (0.3,0.32);
   \draw[fixture] (-0.09,-0.3) rectangle (0.09,0.25);
   \draw[cF, line width=0.9pt, ->] (0,0.55) -- (0,0.32);
-  \node[font=\tiny, text=cF, right] at (0.15,-0.15) {$\|f\|<15$\,N};
-  \node[tag=cF] at (-0.55,0.15) {F};
+  \node[font=\figsmall, text=cF, right] at (0.15,-0.15) {$\|f\|<15$\,N};
+  \node[tag=cF] at (-0.5,0.15) {F};
 \end{scope}
 \node[lbl, anchor=north west, text width=4.1cm, align=left] at (-0.25,-0.4)
   {I: nut and tool in the peg frame, peg axis. Y: handle vs.\ key direction. F: wrist force/torque, seat depth.};

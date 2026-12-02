@@ -10,24 +10,30 @@
 \newcommand{\seg}[4]{% #1 y-top, #2 dims, #3 label, #4 fill
   \fill[#4] (0,#1) rectangle (0.42,#1-#2*\u);
   \draw[white, line width=0.6pt] (0,#1-#2*\u) -- (0.42,#1-#2*\u);
-  \node[anchor=east, font=\tiny, text=muted, inner sep=1.5pt] at (0,#1-#2*\u/2) {#3};}
+  \node[anchor=east, font=\figsmall, text=muted, inner sep=1.5pt] at (0,#1-#2*\u/2) {#3};}
 \seg{3.55}{7}{joints $q$ (7)}{pattern=north east lines, pattern color=muted!60}
 \seg{2.829}{2}{fingers (2)}{base!45}
 \seg{2.623}{9}{tool pose (9)}{base!25}
 \seg{1.696}{6}{wrist F/T (6)}{base!45}
 \seg{1.078}{9}{nut pose (9)}{base!25}
 \seg{0.151}{9}{peg pose (9)}{base!45}
-\seg{-0.776}{2}{key dir.\ (2)}{cY!50}
-\seg{-0.982}{2}{post $xy$ (2)}{cO!50}
-\seg{-1.188}{2}{duct $y,h$ (2)}{cL!50}
-\seg{-1.394}{4}{gap $xy,w,h$ (4)}{cG!50}
+\seg{-0.776}{2}{}{cY!50}
+\seg{-0.982}{2}{}{cO!50}
+\seg{-1.188}{2}{}{cL!50}
+\seg{-1.394}{4}{}{cG!50}
+% the four fixture blocks are 2-4 dims tall: their labels are fanned out with short leaders so the 6.7 pt text
+% does not overlap
+\foreach \yc/\yl/\t in {-0.879/-0.74/{key dir.\ (2)}, -1.085/-1.01/{post $xy$ (2)},
+                        -1.291/-1.28/{duct $y,h$ (2)}, -1.600/-1.55/{gap $xy,w,h$ (4)}}{
+  \draw[muted, line width=0.3pt] (-0.03,\yc) -- (-0.17,\yl);
+  \node[anchor=east, font=\figsmall, text=muted, inner sep=1.5pt] at (-0.17,\yl) {\t};}
 \seg{-1.806}{6}{mask $S$ (6)}{ink!70}
 \seg{-2.424}{1}{clock $t$ (1)}{pattern=north east lines, pattern color=muted!60}
 \draw[muted, line width=0.5pt] (0,3.55) rectangle (0.42,-2.527);
 \node[font=\scriptsize, anchor=south] at (0.21,3.6) {$o\in\mathbb{R}^{59}$};
 \node[lbl, anchor=north, text width=2.3cm] at (-0.55,-2.62) {hatched: set to zero\\before every network};
 \newcommand{\obsbrace}[3]{\draw[decorate, decoration={brace, amplitude=3pt, mirror}, muted, line width=0.5pt]
-  (-1.72,#1) -- (-1.72,#2) node[midway, left=4pt, lbl, rotate=90, anchor=south] {#3};}
+  (-1.98,#1) -- (-1.98,#2) node[midway, left=4pt, lbl, rotate=90, anchor=south] {#3};}
 \obsbrace{3.53}{1.10}{proprioception}
 \obsbrace{1.06}{-0.96}{objects}
 \obsbrace{-1.00}{-1.79}{fixtures}
@@ -43,7 +49,7 @@
 \node[feat=base, text width=3.9cm, minimum height=8mm, align=left] (fB) at (\xf,\yB)
   {$\phi_0(o)\in\mathbb{R}^{45}$ (task frame): tool, nut and peg poses; nut in the peg frame; handle and nut in the tool frame};
 \node[net=base, text width=2.9cm, minimum height=10mm] (nB) at (\xn,\yB)
-  {\textbf{base} \ $\eps_0(\act^k,k,\phi_0)$\\[-1pt]{\tiny 1-D UNet 64--128--256 \,$\cdot$\, 4.50M}};
+  {\textbf{base} \ $\eps_0(\act^k,k,\phi_0)$\\[-1pt]{\figsmall UNet 64--128--256 \,$\cdot$\, 4.50M}};
 \draw[arr] (0.42,\yB) -- (fB.west);
 \draw[arr] (fB.east) -- (nB.west);
 
@@ -63,11 +69,11 @@
   \node[tag=\c] (t\r) at (0.85,\y) {\r};
   \node[feat=\c, text width=3.9cm, minimum height=5.8mm, anchor=center, align=left] (f\r) at (\xf,\y)
     {\txt\ {\color{muted}[\d]}};
-  \node[net=\c, text width=2.9cm, minimum height=5.8mm] (n\r) at (\xn,\y)
-    {$\eps_{\mathrm{\r}}(\act^k,k,\phi_{\mathrm{\r}})$\\[-1.5pt]{\tiny UNet 32--64--128 \,$\cdot$\, 1.27M}};
+  \node[net=\c, text width=2.9cm, minimum height=5.8mm, inner ysep=0.6pt] (n\r) at (\xn,\y)
+    {$\eps_{\mathrm{\r}}(\act^k,k,\phi_{\mathrm{\r}})$\\[-2.5pt]{\figsmall UNet 32--64--128 \,$\cdot$\, 1.27M}};
   \node[circle, draw=\c, line width=0.7pt, fill=white, inner sep=0pt, minimum size=4mm, font=\scriptsize]
     (g\r) at (\xg,\y) {$\times$};
-  \node[font=\tiny, text=muted, anchor=south west, inner sep=1pt] at ($(g\r.north east)+(-0.06,-0.06)$) {$m_{\mathrm{\r}}$};
+  \node[font=\figsmall, text=muted, anchor=south west, inner sep=1pt] at ($(g\r.north east)+(-0.06,-0.06)$) {$m_{\mathrm{\r}}$};
   \draw[arr] (0.42,\y) -- (t\r.west);
   \draw[arr] (t\r.east) -- (f\r.west);
   \draw[arr] (f\r.east) -- (n\r.west);
@@ -105,10 +111,10 @@
       \fill[ink!\shade, draw=white, line width=0.2pt] (\t*0.144,\j*0.12) rectangle ++(0.144,0.12);}}
   \fill[white, opacity=0.7] (8*0.144,0) rectangle (16*0.144,1.2);
   \draw[ink, line width=0.7pt] (0,0) rectangle (8*0.144,1.2);
-  \node[font=\tiny, anchor=north, text=muted] at (1.15,0) {16 steps = 0.8\,s at 20\,Hz};
-  \node[font=\tiny, anchor=west, text=muted] at (2.34,0.18) {position (3)};
-  \node[font=\tiny, anchor=west, text=muted] at (2.34,0.72) {rotation, 6-D (6)};
-  \node[font=\tiny, anchor=west, text=muted] at (2.34,1.14) {gripper (1)};
+  \node[font=\figsmall, anchor=north, text=muted] at (1.15,0) {16 steps = 0.8\,s at 20\,Hz};
+  \node[font=\figsmall, anchor=west, text=muted] at (2.34,0.18) {position (3)};
+  \node[font=\figsmall, anchor=west, text=muted] at (2.34,0.72) {rotation, 6-D (6)};
+  \node[font=\figsmall, anchor=west, text=muted] at (2.34,1.14) {gripper (1)};
   \node[font=\scriptsize, anchor=south] at (1.15,1.22) {$\act^0$: first 8 executed};
   \coordinate (chunkTop) at (1.15,1.55);
 \end{scope}
